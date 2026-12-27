@@ -27,14 +27,20 @@
     </p>
 
     @foreach ($fechas as $fecha)
-        <article class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
-            <h2 class="font-bold text-lg">Fecha {{ $fecha->numero }}</h2>
+                <article class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="font-bold text-lg">
+                    Fecha {{ $fecha->numero }}
+                    <span class="ml-2 text-xs font-bold text-gray-700">{{ $fecha->publicada ? 'Publicada' : 'Borrador' }}</span>
+                </h2>
+                <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">Abrir</a>
+            </div>
 
             <ul class="space-y-1">
                 @foreach ($fecha->partidos as $partido)
                     <li class="flex justify-between gap-2 text-sm">
                         <span>{{ $partido->local->nombre }} vs {{ $partido->visitante->nombre }}</span>
-                        <span class="text-gray-600 shrink-0">Sin programar</span>
+                        <span class="text-gray-600 shrink-0">{{ ($partido->dia && $partido->hora) ? $partido->dia->locale('es')->isoFormat('ddd D/MM').' · '.substr($partido->hora, 0, 5) : 'Sin programar' }}</span>
                     </li>
                 @endforeach
             </ul>

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\JugadorController;
 use App\Http\Controllers\Publico\CampeonatoPublicoController;
 use App\Http\Controllers\Admin\CalendarioController;
+use App\Http\Controllers\Admin\FechaController;
 
 Route::redirect('/', '/ingresar');
 
@@ -38,6 +39,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'index'])->name('admin.calendario.index');
     Route::post('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'generar'])->name('admin.calendario.generar');
     Route::delete('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'reiniciar'])->name('admin.calendario.reiniciar');
+
+    Route::get('fechas/{fecha}', [FechaController::class, 'show'])->name('admin.fechas.show');
+    Route::post('fechas/{fecha}/programar', [FechaController::class, 'programar'])->name('admin.fechas.programar');
+    Route::post('fechas/{fecha}/limpiar', [FechaController::class, 'limpiar'])->name('admin.fechas.limpiar');
+    Route::post('fechas/{fecha}/publicar', [FechaController::class, 'publicar'])->name('admin.fechas.publicar');
 
     Route::resource('equipos.jugadores', JugadorController::class)
         ->except(['show'])
