@@ -46,4 +46,16 @@
     <h2 class="font-bold text-lg">Cupos</h2>
     <p class="text-gray-600">Cuántos pasan directo, van a play off o quedan eliminados</p>
 </a>
+<a href="{{ route('admin.cierre.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Cerrar primera fase</h2>
+    <p class="text-gray-600">
+        @if ($campeonato->estado === 'primera_fase')
+            Revisa si todo está listo y cierra la fase
+        @elseif ($campeonato->estado === 'primera_fase_cerrada')
+            Primera fase cerrada · sorteo habilitado
+        @else
+            Primera fase terminada
+        @endif
+    </p>
+</a>
 @endsection

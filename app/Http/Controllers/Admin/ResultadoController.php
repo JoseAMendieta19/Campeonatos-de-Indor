@@ -53,7 +53,10 @@ class ResultadoController extends Controller
 
     public function update(Request $request, Partido $partido)
     {
-        
+        $fase = $partido->fecha->fase;
+        if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
         if ($partido->estado === 'no_presentacion') {
             return back()->with('error', 'Este partido es una no presentación (3-0). Para cambiarlo usa "Deshacer no presentación".');
         }
@@ -126,6 +129,11 @@ class ResultadoController extends Controller
 
     public function destroy(Partido $partido)
     {
+        $fase = $partido->fecha->fase;
+        if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
+
         if ($partido->estado === 'no_presentacion') {
             return back()->with('error', 'Este partido es una no presentación (3-0). Para cambiarlo usa "Deshacer no presentación".');
         }

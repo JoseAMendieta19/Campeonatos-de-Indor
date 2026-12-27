@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\TablaController;
 use App\Http\Controllers\Admin\TarjetaController;
 use App\Http\Controllers\Admin\NoPresentacionController;
 use App\Http\Controllers\Admin\CupoController;
+use App\Http\Controllers\Admin\CierrePrimeraFaseController;
 
 Route::redirect('/', '/ingresar');
 
@@ -73,6 +74,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::get('campeonatos/{campeonato}/cupos', [CupoController::class, 'edit'])->name('admin.cupos.edit');
     Route::put('campeonatos/{campeonato}/cupos', [CupoController::class, 'update'])->name('admin.cupos.update');
+
+    Route::get('campeonatos/{campeonato}/cierre', [CierrePrimeraFaseController::class, 'show'])->name('admin.cierre.show');
+    Route::post('campeonatos/{campeonato}/cierre', [CierrePrimeraFaseController::class, 'store'])->name('admin.cierre.store');
+    Route::delete('campeonatos/{campeonato}/cierre', [CierrePrimeraFaseController::class, 'destroy'])->name('admin.cierre.destroy');
 
     Route::resource('fechas.partidos', PartidoController::class)
         ->except(['index', 'show'])

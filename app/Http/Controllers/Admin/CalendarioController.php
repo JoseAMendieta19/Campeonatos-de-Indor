@@ -46,6 +46,10 @@ class CalendarioController extends Controller
 
     public function generar(Campeonato $campeonato)
     {
+        if ($campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Reábrela en "Cerrar primera fase" si necesitas cambiar el calendario.');
+        }
+
         $ids = $campeonato->equipos()->pluck('id')->all();
 
         if (count($ids) < 3) {
@@ -80,6 +84,10 @@ class CalendarioController extends Controller
 
     public function reiniciar(Campeonato $campeonato)
     {
+        if ($campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Reábrela en "Cerrar primera fase" si necesitas cambiar el calendario.');
+        }
+
         $fase = $campeonato->fases()->where('tipo', 'liga')->first();
 
         if (! $fase) {

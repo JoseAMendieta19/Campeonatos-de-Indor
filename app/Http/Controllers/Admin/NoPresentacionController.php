@@ -12,6 +12,11 @@ class NoPresentacionController extends Controller
 {
     public function store(Request $request, Partido $partido)
     {
+        $fase = $partido->fecha->fase;
+        if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
+
         $request->validate([
             'equipo_ausente_id' => ['required', 'in:'.$partido->local_id.','.$partido->visitante_id],
         ], [
@@ -48,6 +53,10 @@ class NoPresentacionController extends Controller
 
     public function destroy(Partido $partido)
     {
+        $fase = $partido->fecha->fase;
+        if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
         if ($partido->estado !== 'no_presentacion' || ! $partido->equipo_ausente_id) {
             return back()->with('error', 'Este partido no tiene una no presentación.');
         }

@@ -27,6 +27,10 @@ class CupoController extends Controller
 
     public function update(Request $request, Campeonato $campeonato)
     {
+        if ($campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Reábrela para cambiar los cupos.');
+        }
+
         $datos = $request->validate([
             'directos' => ['required', 'integer', 'min:0', 'max:64'],
             'playoff' => ['required', 'integer', 'min:0', 'max:64'],
