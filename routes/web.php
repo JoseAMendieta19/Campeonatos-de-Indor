@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\CierrePrimeraFaseController;
 use App\Http\Controllers\Admin\SorteoController;
 use App\Http\Controllers\Admin\LlaveController;
 use App\Http\Controllers\Admin\EliminatoriaController;
+use App\Http\Controllers\Publico\PartidoPublicoController;
 
 Route::redirect('/', '/ingresar');
 
@@ -36,6 +37,13 @@ Route::get('/c/{campeonato:slug}/partidos/{dia?}', [CampeonatoPublicoController:
 
 Route::get('/c/{campeonato:slug}/tabla', [CampeonatoPublicoController::class, 'tabla'])->name('publico.tabla');
 Route::get('/c/{campeonato:slug}/goleadores', [CampeonatoPublicoController::class, 'goleadores'])->name('publico.goleadores');
+
+Route::get('c/{campeonato:slug}/partido/{partido}', [PartidoPublicoController::class, 'partido'])
+    ->whereNumber('partido')
+    ->name('publico.partido');
+
+Route::get('c/{campeonato:slug}/llaves', [PartidoPublicoController::class, 'llaves'])
+    ->name('publico.llaves');
 
 // ---------- Login ----------
 Route::middleware('guest')->group(function () {
