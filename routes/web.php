@@ -5,8 +5,16 @@ use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\JugadorController;
+use App\Http\Controllers\Publico\CampeonatoPublicoController;
 
 Route::redirect('/', '/ingresar');
+
+Route::get('/c/{campeonato:slug}', [CampeonatoPublicoController::class, 'inicio'])
+    ->name('publico.campeonato');
+
+Route::get('/c/{campeonato:slug}/equipos/{equipo}', [CampeonatoPublicoController::class, 'equipo'])
+    ->scopeBindings()
+    ->name('publico.equipo');
 
 Route::middleware('guest')->group(function () {
     Route::get('/ingresar', [SesionController::class, 'formulario'])->name('login');

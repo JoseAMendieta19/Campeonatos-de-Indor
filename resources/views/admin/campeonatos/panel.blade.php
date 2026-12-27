@@ -6,7 +6,20 @@
 <div>
     <a href="{{ route('admin.campeonatos.index') }}" class="text-sm text-green-800 underline">&larr; Todos los campeonatos</a>
     <h1 class="text-2xl font-bold mt-1">{{ $campeonato->nombre }}</h1>
-    <p class="text-sm text-gray-600">Enlace público: /c/{{ $campeonato->slug }}</p>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
+    <h2 class="font-bold">Enlace para los jugadores</h2>
+    <input type="text" readonly value="{{ route('publico.campeonato', $campeonato->slug) }}"
+           aria-label="Enlace público"
+           class="w-full rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm">
+    <div class="flex gap-2">
+        <button type="button"
+                onclick="navigator.clipboard.writeText('{{ route('publico.campeonato', $campeonato->slug) }}'); this.textContent = '¡Copiado!'"
+                class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">Copiar enlace</button>
+        <a href="{{ route('publico.campeonato', $campeonato->slug) }}" target="_blank" rel="noopener"
+           class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Ver como jugador</a>
+    </div>
 </div>
 
 <a href="{{ route('admin.equipos.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
