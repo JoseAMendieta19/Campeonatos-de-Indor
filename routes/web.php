@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ResultadoController;
 use App\Http\Controllers\Admin\TablaController;
 use App\Http\Controllers\Admin\TarjetaController;
 use App\Http\Controllers\Admin\NoPresentacionController;
+use App\Http\Controllers\Admin\CupoController;
 
 Route::redirect('/', '/ingresar');
 
@@ -69,6 +70,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::post('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'store'])->name('admin.no-presentacion.store');
     Route::delete('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'destroy'])->name('admin.no-presentacion.destroy');
+
+    Route::get('campeonatos/{campeonato}/cupos', [CupoController::class, 'edit'])->name('admin.cupos.edit');
+    Route::put('campeonatos/{campeonato}/cupos', [CupoController::class, 'update'])->name('admin.cupos.update');
 
     Route::resource('fechas.partidos', PartidoController::class)
         ->except(['index', 'show'])

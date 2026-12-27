@@ -15,12 +15,31 @@
         </thead>
         <tbody>
             @foreach ($filas as $fila)
-                <tr class="border-t border-gray-200 {{ $fila['equipo']->eliminado ? 'bg-red-50 text-red-800' : '' }}">'' }}">
+
+                @php
+                    $colorFila = match (true) {
+                        (bool) $fila['equipo']->eliminado => 'bg-red-50 text-red-800',
+                        $fila['zona'] === 'directo' => 'bg-green-50',
+                        $fila['zona'] === 'playoff' => 'bg-yellow-50',
+                        $fila['zona'] === 'eliminado' => 'bg-red-50',
+                        default => '',
+                    };
+                @endphp
+                <tr class="border-t border-gray-200 {{ $colorFila }}">
                     <td class="px-2 py-3">{{ $loop->iteration }}</td>
                     <th scope="row" class="px-2 py-3 text-left font-semibold">
                         {{ $fila['equipo']->nombre }}
                         @if ($fila['equipo']->eliminado)
                             <span class="block text-xs font-bold">Eliminado por no presentaciones</span>
+                        @endif
+                        @if (! $fila['equipo']->eliminado && $fila['zona'] === 'directo')
+                            <span class="block text-xs font-normal text-green-800">Pasa directo</span>
+                        @endif
+                        @if (! $fila['equipo']->eliminado && $fila['zona'] === 'playoff')
+                            <span class="block text-xs font-normal text-yellow-800">Play off</span>
+                        @endif
+                        @if (! $fila['equipo']->eliminado && $fila['zona'] === 'eliminado')
+                            <span class="block text-xs font-normal text-red-800">Zona de eliminación</span>
                         @endif
                         @if ($admin && $fila['empatado'])
                             <span class="block text-xs font-bold text-orange-800">Empate total</span>

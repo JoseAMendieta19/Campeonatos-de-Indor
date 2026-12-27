@@ -85,6 +85,19 @@ class Estadisticas
                 $lista[$i + 1]['empatado'] = true;
             }
         }
+                // Zona de cada equipo según los cupos del campeonato (si ya se definieron).
+        foreach ($lista as $i => $fila) {
+            $lista[$i]['zona'] = null;
+
+            if ($campeonato->cupos_directos !== null) {
+                $directos = $campeonato->cupos_directos;
+                $playoff = $campeonato->cupos_playoff ?? 0;
+
+                $lista[$i]['zona'] = $i < $directos
+                    ? 'directo'
+                    : ($i < $directos + $playoff ? 'playoff' : 'eliminado');
+            }
+        }
 
         return collect($lista);
     }

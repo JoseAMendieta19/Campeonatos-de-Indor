@@ -42,4 +42,8 @@
     <h2 class="font-bold text-lg">Tarjetas y cobros</h2>
     <p class="text-gray-600">Amarillas, rojas y lo que debe cada equipo</p>
 </a>
+<a href="{{ route('admin.cupos.edit', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Cupos</h2>
+    <p class="text-gray-600">Cuántos pasan directo, van a play off o quedan eliminados</p>
+</a>
 @endsection
