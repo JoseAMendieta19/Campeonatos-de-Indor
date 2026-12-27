@@ -49,6 +49,11 @@ class Partido extends Model
         return $this->hasMany(Gol::class);
     }
 
+    public function tarjetas(): HasMany
+    {
+        return $this->hasMany(Tarjeta::class);
+    }
+
     public function yaSeJugo(): bool
     {
         return $this->goles_local !== null || $this->estado !== 'programado';

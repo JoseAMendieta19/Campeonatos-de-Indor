@@ -34,17 +34,36 @@
     @foreach ($bloques as $bloque)
         <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
             <h2 class="font-bold text-lg">{{ $bloque['equipo']->nombre }}</h2>
-            <p class="text-sm text-gray-600">Goles de cada jugador</p>
+            <p class="text-sm text-gray-600">Goles y tarjetas de cada jugador</p>
 
             @forelse ($bloque['jugadores'] as $jugador)
-                <div class="flex items-center justify-between gap-3">
-                    <label for="gol-{{ $jugador->id }}" class="flex-1 min-w-0">
-                        <span class="font-medium">{{ $jugador->nombre_completo }}</span>
-                        <span class="block text-xs text-gray-600">{{ $jugador->categoria_nombre }}</span>
-                    </label>
-                    <input id="gol-{{ $jugador->id }}" name="goles[{{ $jugador->id }}]" type="number" min="0" max="20" inputmode="numeric"
-                           value="{{ old('goles.'.$jugador->id, $golesPorJugador[$jugador->id] ?? 0) }}"
-                           class="w-20 rounded-lg border border-gray-300 p-3 text-center">
+                <div class="space-y-2 border-b border-gray-100 pb-3 last:border-0">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="gol-{{ $jugador->id }}" class="flex-1 min-w-0">
+                            <span class="font-medium">{{ $jugador->nombre_completo }}</span>
+                            <span class="block text-xs text-gray-600">{{ $jugador->categoria_nombre }} · goles</span>
+                        </label>
+                        <input id="gol-{{ $jugador->id }}" name="goles[{{ $jugador->id }}]" type="number" min="0" max="20" inputmode="numeric"
+                               value="{{ old('goles.'.$jugador->id, $golesPorJugador[$jugador->id] ?? 0) }}"
+                               class="w-20 rounded-lg border border-gray-300 p-3 text-center">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <label for="am-{{ $jugador->id }}" class="flex items-center gap-2">
+                            Amarillas
+                            <input id="am-{{ $jugador->id }}" name="amarillas[{{ $jugador->id }}]" type="number" min="0" max="3" inputmode="numeric"
+                                   value="{{ old('amarillas.'.$jugador->id, $amarillas[$jugador->id] ?? 0) }}"
+                                   class="w-16 rounded-lg border border-gray-300 p-3 text-center">
+                        </label>
+                        <label for="ro-{{ $jugador->id }}" class="flex items-center gap-2">
+                            Roja
+                            <select id="ro-{{ $jugador->id }}" name="roja[{{ $jugador->id }}]" class="rounded-lg border border-gray-300 bg-white p-3">
+                                <option value="">No</option>
+                                <option value="1" @selected((string) old('roja.'.$jugador->id, $rojas->get($jugador->id)?->partidos_suspension) === '1')>1 partido</option>
+                                <option value="2" @selected((string) old('roja.'.$jugador->id, $rojas->get($jugador->id)?->partidos_suspension) === '2')>2 partidos</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
             @empty
                 <p class="text-sm text-gray-600">Este equipo no tiene jugadores inscritos.</p>
@@ -67,7 +86,7 @@
 
 @if ($partido->goles_local !== null)
     <form method="POST" action="{{ route('admin.resultados.destroy', $partido) }}"
-          onsubmit="return confirm('¿Borrar el resultado de este partido?')">
+          onsubmit="return confirm('¿Borrar el resultado de este partido? También se borran sus tarjetas pendientes.')">
         @csrf
         @method('DELETE')
         <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-5 py-3 font-semibold">Borrar resultado</button>

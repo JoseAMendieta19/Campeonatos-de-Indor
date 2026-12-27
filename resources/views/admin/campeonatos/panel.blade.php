@@ -38,4 +38,8 @@
     <h2 class="font-bold text-lg">Tabla y goleadores</h2>
     <p class="text-gray-600">Posiciones, empates y máximos anotadores</p>
 </a>
+<a href="{{ route('admin.tarjetas.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Tarjetas y cobros</h2>
+    <p class="text-gray-600">Amarillas, rojas y lo que debe cada equipo</p>
+</a>
 @endsection

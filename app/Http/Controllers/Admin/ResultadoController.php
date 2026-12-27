@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Campeonato;
 use App\Models\Partido;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ResultadoController extends Controller
@@ -14,6 +16,10 @@ class ResultadoController extends Controller
         $partido->load('local.jugadores', 'visitante.jugadores', 'fecha.fase');
 
         $golesPorJugador = $partido->goles()->get()->countBy('jugador_id');
+
+        $tarjetas = $partido->tarjetas()->get();
+        $amarillas = $tarjetas->where('tipo', 'amarilla')->countBy('jugador_id');
+        $rojas = $tarjetas->where('tipo', 'roja')->keyBy('jugador_id');
 
         $jugadoresLocal = $partido->local->jugadores->sortBy('apellidos')->values();
         $jugadoresVisitante = $partido->visitante->jugadores->sortBy('apellidos')->values();
@@ -42,7 +48,7 @@ class ResultadoController extends Controller
             ],
         ];
 
-        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador'));
+        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador', 'amarillas', 'rojas'));
     }
 
     public function update(Request $request, Partido $partido)
@@ -51,6 +57,8 @@ class ResultadoController extends Controller
             'goles.*' => ['nullable', 'integer', 'min:0', 'max:20'],
             'autogoles_local' => ['nullable', 'integer', 'min:0', 'max:10'],
             'autogoles_visitante' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'amarillas.*' => ['nullable', 'integer', 'min:0', 'max:3'],
+            'roja.*' => ['nullable', 'in:1,2'],
         ], [
             'goles.*.integer' => 'Los goles deben ser números enteros.',
             'goles.*.min' => 'Los goles no pueden ser negativos.',
@@ -59,21 +67,38 @@ class ResultadoController extends Controller
             'autogoles_local.min' => 'Los autogoles no pueden ser negativos.',
             'autogoles_visitante.integer' => 'Los autogoles deben ser números enteros.',
             'autogoles_visitante.min' => 'Los autogoles no pueden ser negativos.',
+            'amarillas.*.integer' => 'Las amarillas deben ser números enteros.',
+            'amarillas.*.min' => 'Las amarillas no pueden ser negativas.',
+            'amarillas.*.max' => 'Un jugador no puede tener más de 3 amarillas en un partido.',
+            'roja.*.in' => 'La suspensión de la roja debe ser de 1 o 2 partidos.',
         ]);
 
         $idsLocal = $partido->local->jugadores()->pluck('id')->all();
         $idsVisitante = $partido->visitante->jugadores()->pluck('id')->all();
+        $permitidos = array_merge($idsLocal, $idsVisitante);
 
-        // Solo se aceptan goles de jugadores de estos dos equipos y mayores que cero.
+        // Solo se aceptan datos de jugadores de estos dos equipos.
         $goles = collect($request->input('goles', []))
-            ->only(array_merge($idsLocal, $idsVisitante))
+            ->only($permitidos)
             ->map(fn ($n) => (int) $n)
             ->filter(fn ($n) => $n > 0);
+
+        $amarillas = collect($request->input('amarillas', []))
+            ->only($permitidos)
+            ->map(fn ($n) => (int) $n)
+            ->filter(fn ($n) => $n > 0);
+
+        $rojas = collect($request->input('roja', []))
+            ->only($permitidos)
+            ->filter(fn ($v) => in_array($v, ['1', '2'], true))
+            ->map(fn ($v) => (int) $v);
 
         $golesLocal = $goles->only($idsLocal)->sum() + (int) $request->input('autogoles_local', 0);
         $golesVisitante = $goles->only($idsVisitante)->sum() + (int) $request->input('autogoles_visitante', 0);
 
-        DB::transaction(function () use ($partido, $goles, $golesLocal, $golesVisitante) {
+        $campeonato = $partido->fecha->fase->campeonato;
+
+        DB::transaction(function () use ($partido, $goles, $amarillas, $rojas, $golesLocal, $golesVisitante, $campeonato) {
             $partido->goles()->delete();
 
             foreach ($goles as $jugadorId => $cantidad) {
@@ -81,6 +106,8 @@ class ResultadoController extends Controller
                     $partido->goles()->create(['jugador_id' => $jugadorId]);
                 }
             }
+
+            $this->sincronizarTarjetas($partido, $amarillas, $rojas, $campeonato);
 
             $partido->update([
                 'goles_local' => $golesLocal,
@@ -94,12 +121,68 @@ class ResultadoController extends Controller
 
     public function destroy(Partido $partido)
     {
+        if ($partido->tarjetas()->where('pagada', true)->exists()) {
+            return back()->with('error', 'No se puede borrar el resultado: hay tarjetas de este partido que ya están pagadas. Desmárcalas primero en Tarjetas y cobros.');
+        }
+
         DB::transaction(function () use ($partido) {
             $partido->goles()->delete();
+            $partido->tarjetas()->delete();
             $partido->update(['goles_local' => null, 'goles_visitante' => null, 'estado' => 'programado']);
         });
 
         return $this->volver($partido)->with('ok', 'Resultado borrado.');
+    }
+
+    /**
+     * Deja las tarjetas del partido como pidió el administrador, sin perder las que ya están pagadas.
+     */
+    private function sincronizarTarjetas(Partido $partido, Collection $amarillas, Collection $rojas, Campeonato $campeonato): void
+    {
+        $existentes = $partido->tarjetas()->get();
+
+        $jugadores = $existentes->pluck('jugador_id')
+            ->merge($amarillas->keys())
+            ->merge($rojas->keys())
+            ->unique();
+
+        foreach ($jugadores as $jugadorId) {
+            $this->sincronizarTipo(
+                $partido, $existentes->where('jugador_id', $jugadorId)->where('tipo', 'amarilla'),
+                $jugadorId, 'amarilla', (int) ($amarillas[$jugadorId] ?? 0), $campeonato->precio_amarilla, null
+            );
+
+            $this->sincronizarTipo(
+                $partido, $existentes->where('jugador_id', $jugadorId)->where('tipo', 'roja'),
+                $jugadorId, 'roja', isset($rojas[$jugadorId]) ? 1 : 0, $campeonato->precio_roja, $rojas[$jugadorId] ?? null
+            );
+        }
+    }
+
+    private function sincronizarTipo(Partido $partido, Collection $existentes, int $jugadorId, string $tipo, int $deseadas, $valor, ?int $suspension): void
+    {
+        // Las pagadas van primero, así son las últimas en borrarse.
+        $ordenadas = $existentes->sortByDesc('pagada')->values();
+
+        foreach ($ordenadas->slice($deseadas) as $sobrante) {
+            $sobrante->delete();
+        }
+
+        foreach ($ordenadas->take($deseadas) as $tarjeta) {
+            if ($tipo === 'roja' && $tarjeta->partidos_suspension !== $suspension) {
+                $tarjeta->update(['partidos_suspension' => $suspension]);
+            }
+        }
+
+        for ($i = $ordenadas->count(); $i < $deseadas; $i++) {
+            $partido->tarjetas()->create([
+                'jugador_id' => $jugadorId,
+                'tipo' => $tipo,
+                'valor' => $valor,
+                'pagada' => false,
+                'partidos_suspension' => $suspension,
+            ]);
+        }
     }
 
     private function volver(Partido $partido)

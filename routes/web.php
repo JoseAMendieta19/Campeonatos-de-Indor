@@ -12,6 +12,7 @@ use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ResultadoController;
 use App\Http\Controllers\Admin\TablaController;
+use App\Http\Controllers\Admin\TarjetaController;
 
 Route::redirect('/', '/ingresar');
 
@@ -59,6 +60,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         ->name('admin.dias.publicar');
     
     Route::get('campeonatos/{campeonato}/tabla', [TablaController::class, 'index'])->name('admin.tabla.index');
+
+    Route::get('campeonatos/{campeonato}/tarjetas', [TarjetaController::class, 'index'])->name('admin.tarjetas.index');
+    Route::get('equipos/{equipo}/tarjetas', [TarjetaController::class, 'equipo'])->name('admin.tarjetas.equipo');
+    Route::post('tarjetas/{tarjeta}/pago', [TarjetaController::class, 'alternarPago'])->name('admin.tarjetas.pago');
+    Route::post('equipos/{equipo}/tarjetas/pagar', [TarjetaController::class, 'pagarTodas'])->name('admin.tarjetas.pagar-todas');
 
     Route::resource('fechas.partidos', PartidoController::class)
         ->except(['index', 'show'])

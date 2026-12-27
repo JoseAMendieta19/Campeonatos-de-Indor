@@ -37,6 +37,11 @@ class Jugador extends Model
         return $this->hasMany(Gol::class);
     }
 
+    public function tarjetas(): HasMany
+    {
+        return $this->hasMany(Tarjeta::class);
+    }
+
     protected function edad(): Attribute
     {
         return Attribute::get(fn () => $this->fecha_nacimiento?->age);
