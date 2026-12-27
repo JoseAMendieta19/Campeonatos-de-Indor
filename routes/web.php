@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\CupoController;
 use App\Http\Controllers\Admin\CierrePrimeraFaseController;
 use App\Http\Controllers\Admin\SorteoController;
 use App\Http\Controllers\Admin\LlaveController;
+use App\Http\Controllers\Admin\EliminatoriaController;
 
 Route::redirect('/', '/ingresar');
 
@@ -107,4 +108,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::delete('campeonatos/{campeonato}/sorteo', [SorteoController::class, 'destroy'])->name('admin.sorteo.destroy');
 
     Route::put('llaves/{llave}/penales', [LlaveController::class, 'penales'])->name('admin.llaves.penales');
+
+    Route::get('campeonatos/{campeonato}/eliminatorias', [EliminatoriaController::class, 'show'])->name('admin.eliminatorias.show');
+    Route::post('campeonatos/{campeonato}/eliminatorias/automatico', [EliminatoriaController::class, 'automatico'])->name('admin.eliminatorias.automatico');
+    Route::post('campeonatos/{campeonato}/eliminatorias/manual', [EliminatoriaController::class, 'manual'])->name('admin.eliminatorias.manual');
+    Route::delete('campeonatos/{campeonato}/eliminatorias', [EliminatoriaController::class, 'destroy'])->name('admin.eliminatorias.destroy');
 });

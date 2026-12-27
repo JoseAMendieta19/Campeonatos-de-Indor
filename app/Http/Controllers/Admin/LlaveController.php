@@ -11,6 +11,9 @@ class LlaveController extends Controller
 {
     public function penales(Request $request, Llave $llave)
     {
+        if (Llaves::siguienteRondaArmada($llave->fase)) {
+            return back()->with('error', 'La siguiente ronda ya está armada. Para cambiar los penales, rehaz primero esa ronda.');
+        }
         $campeonato = $llave->fase->campeonato;
         $resumen = Llaves::resumen($llave);
 
@@ -41,7 +44,6 @@ class LlaveController extends Controller
 
         $ganador = $llave->ganador_id === $llave->equipo_a_id ? $llave->equipoA : $llave->equipoB;
 
-        return redirect()->route('admin.sorteo.show', $campeonato)
-            ->with('ok', 'Penales guardados: pasa '.$ganador->nombre.'.');
+        return back()->with('ok', 'Penales guardados: pasa '.$ganador->nombre.'.');
     }
 }

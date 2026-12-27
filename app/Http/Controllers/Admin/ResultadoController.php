@@ -59,6 +59,9 @@ class ResultadoController extends Controller
         if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
             return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
         }
+        if ($partido->llave_id && Llaves::siguienteRondaArmada($partido->fecha->fase)) {
+            return back()->with('error', 'La siguiente ronda ya está armada. Para cambiar este resultado, rehaz primero esa ronda en Eliminatorias.');
+        }
         if ($partido->estado === 'no_presentacion') {
             return back()->with('error', 'Este partido es una no presentación (3-0). Para cambiarlo usa "Deshacer no presentación".');
         }
@@ -140,6 +143,9 @@ class ResultadoController extends Controller
         $fase = $partido->fecha->fase;
         if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
             return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
+        if ($partido->llave_id && Llaves::siguienteRondaArmada($partido->fecha->fase)) {
+            return back()->with('error', 'La siguiente ronda ya está armada. Para cambiar este resultado, rehaz primero esa ronda en Eliminatorias.');
         }
 
         if ($partido->estado === 'no_presentacion') {

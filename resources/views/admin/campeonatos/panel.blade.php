@@ -70,4 +70,8 @@
         @endif
     </p>
 </a>
+<a href="{{ route('admin.eliminatorias.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Eliminatorias</h2>
+    <p class="text-gray-600">Cuartos, semifinales, final y tercer puesto</p>
+</a>
 @endsection

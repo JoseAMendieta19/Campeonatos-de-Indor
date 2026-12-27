@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Llave;
+use App\Models\Fase;
 
 class Llaves
 {
@@ -11,8 +12,11 @@ class Llaves
      */
     public static function resumen(Llave $llave): array
     {
+        $llave->loadMissing('fase');
+        $esperados = $llave->fase->ida_vuelta ? 2 : 1;
+
         $partidos = $llave->partidos()->get();
-        $completo = $partidos->count() >= 2 && $partidos->every(fn ($p) => $p->yaSeJugo());
+        $completo = $partidos->count() >= $esperados && $partidos->every(fn ($p) => $p->yaSeJugo());
 
         $a = 0;
         $b = 0;
@@ -72,5 +76,17 @@ class Llaves
         $llave->save();
 
         return " Global empatado {$r['a']}-{$r['b']}: registra los penales en 'Sorteo del play off'.";
+    }
+
+    
+    /**
+     * ¿Ya existe una ronda posterior a esta? Si sí, sus resultados no deben cambiar.
+     */
+    public static function siguienteRondaArmada(Fase $fase): bool
+    {
+        return Fase::where('campeonato_id', $fase->campeonato_id)
+            ->where('tipo', 'eliminatoria')
+            ->where('orden', '>', $fase->orden)
+            ->exists();
     }
 }
