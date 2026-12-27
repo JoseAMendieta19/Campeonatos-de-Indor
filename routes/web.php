@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\JugadorController;
 use App\Http\Controllers\Publico\CampeonatoPublicoController;
 use App\Http\Controllers\Admin\CalendarioController;
 use App\Http\Controllers\Admin\FechaController;
+use App\Http\Controllers\Admin\PartidoController;
 
 Route::redirect('/', '/ingresar');
 
@@ -44,6 +45,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('fechas/{fecha}/programar', [FechaController::class, 'programar'])->name('admin.fechas.programar');
     Route::post('fechas/{fecha}/limpiar', [FechaController::class, 'limpiar'])->name('admin.fechas.limpiar');
     Route::post('fechas/{fecha}/publicar', [FechaController::class, 'publicar'])->name('admin.fechas.publicar');
+
+    Route::resource('fechas.partidos', PartidoController::class)
+        ->except(['index', 'show'])
+        ->shallow()
+        ->names('admin.partidos');
 
     Route::resource('equipos.jugadores', JugadorController::class)
         ->except(['show'])

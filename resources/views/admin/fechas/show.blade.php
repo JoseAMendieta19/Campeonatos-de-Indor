@@ -16,14 +16,23 @@
 
 <section class="space-y-2">
     @foreach ($ordenados as $partido)
-        <article class="bg-white rounded-xl border border-gray-200 p-3 flex items-center justify-between gap-3">
-            <span class="font-medium">{{ $partido->local->nombre }} vs {{ $partido->visitante->nombre }}</span>
-            <span class="text-sm text-gray-700 text-right shrink-0">
-                {{ ($partido->dia && $partido->hora) ? $partido->dia->locale('es')->isoFormat('dddd D [de] MMMM').' · '.substr($partido->hora, 0, 5) : 'Sin programar' }}
-            </span>
+                <article class="bg-white rounded-xl border border-gray-200 p-3 flex items-center justify-between gap-3">
+            <div>
+                <p class="font-medium">{{ $partido->local->nombre }} vs {{ $partido->visitante->nombre }}</p>
+                <p class="text-sm text-gray-700">
+                    {{ ($partido->dia && $partido->hora) ? $partido->dia->locale('es')->isoFormat('dddd D [de] MMMM').' · '.substr($partido->hora, 0, 5) : 'Sin programar' }}
+                </p>
+            </div>
+            @if ($partido->yaSeJugo())
+                <span class="text-sm font-bold">Jugado</span>
+            @else
+                <a href="{{ route('admin.partidos.edit', $partido) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Editar</a>
+            @endif
         </article>
     @endforeach
 </section>
+
+<a href="{{ route('admin.partidos.create', $fecha) }}" class="inline-block rounded-lg border border-green-800 text-green-800 px-5 py-3 font-semibold">Agregar partido a esta fecha</a>
 
 <form method="POST" action="{{ route('admin.fechas.programar', $fecha) }}" class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
     @csrf

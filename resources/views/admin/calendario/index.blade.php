@@ -25,6 +25,18 @@
     <p class="text-sm text-gray-700">
         {{ $fechas->count() }} fechas · {{ $fechas->sum(fn ($f) => $f->partidos->count()) }} partidos
     </p>
+        @if (count($faltan) === 0)
+        <p class="rounded-lg border border-green-800 bg-green-100 p-3 text-sm font-medium">Todos los equipos se enfrentan entre sí una vez.</p>
+    @else
+        <div class="rounded-lg border border-orange-700 bg-orange-100 p-3 text-sm">
+            <p class="font-bold">Faltan {{ count($faltan) }} cruces:</p>
+            <ul class="list-disc pl-5">
+                @foreach ($faltan as $cruce)
+                    <li>{{ $cruce }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     @foreach ($fechas as $fecha)
                 <article class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">

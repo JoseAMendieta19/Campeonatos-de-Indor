@@ -39,4 +39,9 @@ class Partido extends Model
     {
         return $this->belongsTo(Equipo::class, 'visitante_id');
     }
+
+    public function yaSeJugo(): bool
+    {
+        return $this->goles_local !== null || $this->estado !== 'programado';
+    }
 }

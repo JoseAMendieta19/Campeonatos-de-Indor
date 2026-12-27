@@ -54,6 +54,18 @@ class AsignadorHorarios
         return $resultado;
     }
 
+    public static function choca(string $dia, string $hora, int $duracion, int $campeonatoId, ?int $excluirId = null): bool
+    {
+        $minutos = self::minutos($hora);
+
+        return Partido::where('dia', $dia)
+            ->whereNotNull('hora')
+            ->when($excluirId, fn ($q) => $q->where('id', '!=', $excluirId))
+            ->whereHas('fecha.fase', fn ($q) => $q->where('campeonato_id', $campeonatoId))
+            ->pluck('hora')
+            ->contains(fn ($h) => abs(self::minutos($h) - $minutos) < $duracion);
+    }
+
     private static function minutos(string $hora): int
     {
         [$h, $m] = explode(':', $hora);

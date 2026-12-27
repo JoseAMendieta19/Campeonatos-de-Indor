@@ -17,6 +17,7 @@ class CalendarioController extends Controller
 
         $fechas = collect();
         $descansan = collect();
+        $faltan = [];
 
         if ($fase) {
             $fechas = $fase->fechas()->with('partidos.local', 'partidos.visitante')->orderBy('numero')->get();
@@ -26,9 +27,21 @@ class CalendarioController extends Controller
 
                 return [$fecha->id => $equipos->whereNotIn('id', $juegan)->pluck('nombre')->implode(', ')];
             });
+
+            $existentes = $fechas->flatMap(fn ($f) => $f->partidos)
+                ->map(fn ($p) => min($p->local_id, $p->visitante_id).'-'.max($p->local_id, $p->visitante_id))
+                ->all();
+
+            foreach ($equipos->values() as $i => $a) {
+                foreach ($equipos->values()->slice($i + 1) as $b) {
+                    if (! in_array(min($a->id, $b->id).'-'.max($a->id, $b->id), $existentes)) {
+                        $faltan[] = $a->nombre.' vs '.$b->nombre;
+                    }
+                }
+            }
         }
 
-        return view('admin.calendario.index', compact('campeonato', 'equipos', 'fase', 'fechas', 'descansan'));
+        return view('admin.calendario.index', compact('campeonato', 'equipos', 'fase', 'fechas', 'descansan', 'faltan'));
     }
 
     public function generar(Campeonato $campeonato)
