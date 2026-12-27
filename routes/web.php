@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PartidoController;
 use App\Http\Controllers\Publico\CampeonatoPublicoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ResultadoController;
 
 Route::redirect('/', '/ingresar');
 
@@ -57,6 +58,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         ->except(['index', 'show'])
         ->shallow()
         ->names('admin.partidos');
+
+    Route::get('partidos/{partido}/resultado', [ResultadoController::class, 'edit'])->name('admin.resultados.edit');
+    Route::put('partidos/{partido}/resultado', [ResultadoController::class, 'update'])->name('admin.resultados.update');
+    Route::delete('partidos/{partido}/resultado', [ResultadoController::class, 'destroy'])->name('admin.resultados.destroy');
 
     Route::resource('campeonatos.equipos', EquipoController::class)
         ->except(['show', 'destroy'])

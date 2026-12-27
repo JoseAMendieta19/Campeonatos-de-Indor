@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Partido extends Model
 {
@@ -41,6 +42,11 @@ class Partido extends Model
     public function visitante(): BelongsTo
     {
         return $this->belongsTo(Equipo::class, 'visitante_id');
+    }
+
+    public function goles(): HasMany
+    {
+        return $this->hasMany(Gol::class);
     }
 
     public function yaSeJugo(): bool

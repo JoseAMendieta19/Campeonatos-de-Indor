@@ -36,9 +36,16 @@
 
         <ul class="space-y-1">
             @foreach ($dia['partidos'] as $partido)
-                <li class="flex justify-between gap-2 text-sm">
-                    <span>{{ substr($partido->hora, 0, 5) }} · {{ $partido->local->nombre }} vs {{ $partido->visitante->nombre }}</span>
-                    <span class="text-gray-600 shrink-0">{{ $partido->etiqueta_fecha }}</span>
+                                <li class="flex items-center justify-between gap-2 text-sm">
+                    <span>
+                        {{ substr($partido->hora, 0, 5) }} · {{ $partido->local->nombre }}
+                        {{ $partido->goles_local !== null ? $partido->goles_local.' - '.$partido->goles_visitante : 'vs' }}
+                        {{ $partido->visitante->nombre }}
+                    </span>
+                    <span class="flex items-center gap-2 shrink-0">
+                        <span class="text-gray-600">{{ $partido->etiqueta_fecha }}</span>
+                        <a href="{{ route('admin.resultados.edit', $partido) }}" class="rounded-lg border border-green-800 text-green-800 px-3 py-3 font-semibold">Resultado</a>
+                    </span>
                 </li>
             @endforeach
         </ul>

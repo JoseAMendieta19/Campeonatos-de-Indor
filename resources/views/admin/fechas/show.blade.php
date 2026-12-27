@@ -15,18 +15,21 @@
 
 <section class="space-y-2">
     @foreach ($ordenados as $partido)
-                <article class="bg-white rounded-xl border border-gray-200 p-3 flex items-center justify-between gap-3">
+        <article class="bg-white rounded-xl border border-gray-200 p-3 flex items-center justify-between gap-3">
             <div>
                 <p class="font-medium">{{ $partido->local->nombre }} vs {{ $partido->visitante->nombre }}</p>
                 <p class="text-sm text-gray-700">
                     {{ ($partido->dia && $partido->hora) ? $partido->dia->locale('es')->isoFormat('dddd D [de] MMMM').' · '.substr($partido->hora, 0, 5) : 'Sin programar' }}
                 </p>
             </div>
-            @if ($partido->yaSeJugo())
-                <span class="text-sm font-bold">Jugado</span>
-            @else
-                <a href="{{ route('admin.partidos.edit', $partido) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Editar</a>
-            @endif
+            <div class="flex flex-col gap-2 shrink-0">
+                <a href="{{ route('admin.resultados.edit', $partido) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold text-center">
+                    {{ $partido->goles_local !== null ? 'Resultado '.$partido->goles_local.' - '.$partido->goles_visitante : 'Resultado' }}
+                </a>
+                @if ($partido->goles_local === null)
+                    <a href="{{ route('admin.partidos.edit', $partido) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold text-center">Editar</a>
+                @endif
+            </div>
         </article>
     @endforeach
 </section>
