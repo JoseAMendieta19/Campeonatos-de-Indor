@@ -58,4 +58,16 @@
         @endif
     </p>
 </a>
+<a href="{{ route('admin.sorteo.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Sorteo del play off</h2>
+    <p class="text-gray-600">
+        @if ($campeonato->estado === 'primera_fase')
+            Se habilita al cerrar la primera fase
+        @elseif ($campeonato->estado === 'primera_fase_cerrada')
+            Habilitado: sortea las llaves
+        @else
+            Llaves y programación del play off
+        @endif
+    </p>
+</a>
 @endsection

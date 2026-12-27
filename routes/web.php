@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\TarjetaController;
 use App\Http\Controllers\Admin\NoPresentacionController;
 use App\Http\Controllers\Admin\CupoController;
 use App\Http\Controllers\Admin\CierrePrimeraFaseController;
+use App\Http\Controllers\Admin\SorteoController;
 
 Route::redirect('/', '/ingresar');
 
@@ -98,4 +99,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         ->shallow()
         ->parameters(['jugadores' => 'jugador'])
         ->names('admin.jugadores');
+    
+    Route::get('campeonatos/{campeonato}/sorteo', [SorteoController::class, 'show'])->name('admin.sorteo.show');
+    Route::post('campeonatos/{campeonato}/sorteo/automatico', [SorteoController::class, 'automatico'])->name('admin.sorteo.automatico');
+    Route::post('campeonatos/{campeonato}/sorteo/manual', [SorteoController::class, 'manual'])->name('admin.sorteo.manual');
+    Route::delete('campeonatos/{campeonato}/sorteo', [SorteoController::class, 'destroy'])->name('admin.sorteo.destroy');
 });
