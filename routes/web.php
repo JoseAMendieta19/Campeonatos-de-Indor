@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CampeonatoController;
 use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\JugadorController;
 
 Route::redirect('/', '/ingresar');
 
@@ -24,4 +25,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         ->except(['show', 'destroy'])
         ->shallow()
         ->names('admin.equipos');
+    
+        Route::resource('equipos.jugadores', JugadorController::class)
+        ->except(['show'])
+        ->shallow()
+        ->parameters(['jugadores' => 'jugador'])
+        ->names('admin.jugadores');
 });
+

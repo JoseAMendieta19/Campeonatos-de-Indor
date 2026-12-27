@@ -8,21 +8,24 @@
     @error('nombre') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
-<div class="grid grid-cols-3 gap-3">
-    <div class="col-span-2">
-        <label for="dt_nombre" class="block text-sm font-medium">Nombre del DT</label>
-        <input id="dt_nombre" name="dt_nombre" type="text" maxlength="100" required
-               value="{{ old('dt_nombre', $equipo->dt_nombre) }}"
-               class="mt-1 w-full rounded-lg border border-gray-300 p-3">
-        @error('dt_nombre') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-    </div>
-    <div>
-        <label for="dt_edad" class="block text-sm font-medium">Edad</label>
-        <input id="dt_edad" name="dt_edad" type="number" min="15" max="99" required
-               value="{{ old('dt_edad', $equipo->dt_edad) }}"
-               class="mt-1 w-full rounded-lg border border-gray-300 p-3">
-        @error('dt_edad') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
-    </div>
+<div>
+    <label for="dt_nombre" class="block text-sm font-medium">Nombre del DT</label>
+    <input id="dt_nombre" name="dt_nombre" type="text" maxlength="100" required
+           value="{{ old('dt_nombre', $equipo->dt_nombre) }}"
+           class="mt-1 w-full rounded-lg border border-gray-300 p-3">
+    @error('dt_nombre') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+</div>
+
+<div>
+    <label for="dt_fecha_nacimiento" class="block text-sm font-medium">Fecha de nacimiento del DT</label>
+    <input id="dt_fecha_nacimiento" name="dt_fecha_nacimiento" type="date" required
+           max="{{ now()->subYears(15)->format('Y-m-d') }}"
+           value="{{ old('dt_fecha_nacimiento', $equipo->dt_fecha_nacimiento?->format('Y-m-d')) }}"
+           class="mt-1 w-full rounded-lg border border-gray-300 p-3">
+    @if ($equipo->dt_fecha_nacimiento)
+        <p class="mt-1 text-xs text-gray-600">Edad actual: {{ $equipo->dt_edad }} años</p>
+    @endif
+    @error('dt_fecha_nacimiento') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
 <div>

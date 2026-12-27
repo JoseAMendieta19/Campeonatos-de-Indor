@@ -20,7 +20,7 @@
 @endif
 
 @forelse ($equipos as $equipo)
-    <article class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between gap-3">
+        <article class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between gap-3">
         <div>
             <h2 class="font-bold text-lg">{{ $equipo->nombre }}</h2>
             <p class="text-sm text-gray-600">DT: {{ $equipo->dt_nombre }} ({{ $equipo->dt_edad }} años)</p>
@@ -29,7 +29,10 @@
                 <strong>{{ $equipo->inscripcion_pagada ? 'Pagó' : 'Debe' }}</strong>
             </p>
         </div>
-        <a href="{{ route('admin.equipos.edit', $equipo) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Editar</a>
+        <div class="flex flex-col gap-2">
+            <a href="{{ route('admin.jugadores.index', $equipo) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold text-center">Jugadores ({{ $equipo->jugadores_count }})</a>
+            <a href="{{ route('admin.equipos.edit', $equipo) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold text-center">Editar</a>
+        </div>
     </article>
 @empty
     <div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-600">

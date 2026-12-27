@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Jugador extends Model
+{
+    public const CATEGORIAS = [
+        'azul' => 'Azul',
+        'z' => 'Z',
+        'regular' => 'Regular',
+        'bueno' => 'Bueno',
+    ];
+
+    protected $table = 'jugadores';
+
+    protected $fillable = ['nombres', 'apellidos', 'fecha_nacimiento', 'categoria', 'foto'];
+
+    protected function casts(): array
+    {
+        return [
+            'fecha_nacimiento' => 'date',
+        ];
+    }
+
+    public function equipo(): BelongsTo
+    {
+        return $this->belongsTo(Equipo::class);
+    }
+
+    protected function edad(): Attribute
+    {
+        return Attribute::get(fn () => $this->fecha_nacimiento?->age);
+    }
+
+    protected function nombreCompleto(): Attribute
+    {
+        return Attribute::get(fn () => $this->nombres.' '.$this->apellidos);
+    }
+
+    protected function iniciales(): Attribute
+    {
+        return Attribute::get(fn () => mb_strtoupper(mb_substr($this->nombres, 0, 1).mb_substr($this->apellidos, 0, 1)));
+    }
+
+    protected function grupoEdad(): Attribute
+    {
+        return Attribute::get(fn () => $this->edad >= 50 ? 'Cincuentón' : ($this->edad >= 40 ? 'Cuarentón' : null));
+    }
+
+    protected function categoriaNombre(): Attribute
+    {
+        return Attribute::get(fn () => self::CATEGORIAS[$this->categoria] ?? $this->categoria);
+    }
+
+    protected function urlFoto(): Attribute
+    {
+        return Attribute::get(fn () => $this->foto ? asset('storage/'.$this->foto) : null);
+    }
+}

@@ -12,7 +12,7 @@ class EquipoController extends Controller
 {
     public function index(Campeonato $campeonato)
     {
-        $equipos = $campeonato->equipos()->orderBy('nombre')->get();
+        $equipos = $campeonato->equipos()->withCount('jugadores')->orderBy('nombre')->get();
         $porCobrar = $equipos->where('inscripcion_pagada', false)->sum('valor_inscripcion');
 
         return view('admin.equipos.index', compact('campeonato', 'equipos', 'porCobrar'));
@@ -62,15 +62,15 @@ class EquipoController extends Controller
                 Rule::unique('equipos', 'nombre')->where('campeonato_id', $campeonato->id)->ignore($equipo),
             ],
             'dt_nombre' => ['required', 'string', 'max:100'],
-            'dt_edad' => ['required', 'integer', 'min:15', 'max:99'],
+            'dt_fecha_nacimiento' => ['required', 'date', 'before:-15 years', 'after:-90 years'],
             'valor_inscripcion' => ['required', 'numeric', 'min:0', 'max:9999'],
         ], [
             'nombre.required' => 'Escribe el nombre del equipo.',
             'nombre.unique' => 'Ya hay un equipo con ese nombre en este campeonato.',
-            'dt_nombre.required' => 'Escribe el nombre del DT.',
-            'dt_edad.required' => 'Escribe la edad del DT.',
-            'dt_edad.integer' => 'La edad debe ser un número entero.',
-            'dt_edad.min' => 'La edad del DT parece muy baja.',
+            'dt_fecha_nacimiento.required' => 'Escribe la fecha de nacimiento del DT.',
+            'dt_fecha_nacimiento.date' => 'La fecha de nacimiento no es válida.',
+            'dt_fecha_nacimiento.before' => 'El DT debe tener al menos 15 años.',
+            'dt_fecha_nacimiento.after' => 'Esa fecha de nacimiento parece demasiado antigua.',
             'valor_inscripcion.required' => 'Escribe el valor de la inscripción (puede ser 0).',
             'valor_inscripcion.numeric' => 'El valor de la inscripción debe ser un número.',
         ]);

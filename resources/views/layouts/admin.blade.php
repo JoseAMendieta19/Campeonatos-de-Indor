@@ -16,6 +16,12 @@
         </div>
     @endif
 
+        @if (session('error'))
+        <div role="alert" class="rounded-lg border border-red-700 bg-red-100 p-3 font-medium">
+            {{ session('error') }}
+        </div>
+    @endif
+
     @yield('admin')
 </main>
 @endsection
