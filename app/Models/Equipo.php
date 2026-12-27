@@ -15,6 +15,7 @@ class Equipo extends Model
         'dt_fecha_nacimiento',
         'valor_inscripcion',
         'inscripcion_pagada',
+        'desempate',
     ];
 
     protected function casts(): array

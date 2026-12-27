@@ -8,6 +8,7 @@ use App\Models\Equipo;
 use App\Models\Partido;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use App\Services\Estadisticas;
 
 class CampeonatoPublicoController extends Controller
 {
@@ -26,7 +27,7 @@ class CampeonatoPublicoController extends Controller
         return view('publico.equipo', compact('campeonato', 'equipo', 'jugadores', 'porCategoria'));
     }
 
-        public function partidos(Campeonato $campeonato, ?string $dia = null)
+    public function partidos(Campeonato $campeonato, ?string $dia = null)
     {
         $partidos = Partido::whereHas('fecha.fase', fn ($q) => $q->where('campeonato_id', $campeonato->id))
             ->where('publicado', true)
@@ -57,5 +58,19 @@ class CampeonatoPublicoController extends Controller
         $vacio = false;
 
         return view('publico.partidos', compact('campeonato', 'vacio', 'chips', 'actual', 'titulo', 'partidosDelDia'));
+    }
+
+    public function tabla(Campeonato $campeonato)
+    {
+        $filas = Estadisticas::tabla($campeonato);
+
+        return view('publico.tabla', compact('campeonato', 'filas'));
+    }
+
+    public function goleadores(Campeonato $campeonato)
+    {
+        $goleadores = Estadisticas::goleadores($campeonato);
+
+        return view('publico.goleadores', compact('campeonato', 'goleadores'));
     }
 }

@@ -36,6 +36,15 @@
     @error('valor_inscripcion') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
+<div>
+    <label for="desempate" class="block text-sm font-medium">Orden de desempate (opcional)</label>
+    <input id="desempate" name="desempate" type="number" min="1" max="99" inputmode="numeric"
+           value="{{ old('desempate', $equipo->desempate) }}"
+           class="mt-1 w-full rounded-lg border border-gray-300 p-3">
+    <p class="mt-1 text-xs text-gray-600">Solo se usa si dos equipos quedan empatados en puntos, diferencia y goles a favor. Sale primero el número más bajo.</p>
+    @error('desempate') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+</div>
+
 <label class="flex items-center gap-3 text-sm font-medium">
     <input type="checkbox" name="inscripcion_pagada" value="1" class="h-5 w-5"
            @checked(old('inscripcion_pagada', $equipo->inscripcion_pagada))>

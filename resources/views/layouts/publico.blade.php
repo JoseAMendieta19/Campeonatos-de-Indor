@@ -21,5 +21,15 @@
        class="flex-1 text-center py-4 text-sm font-semibold {{ request()->routeIs('publico.partidos') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
         Partidos
     </a>
+    <a href="{{ route('publico.tabla', $campeonato->slug) }}"
+       @if (request()->routeIs('publico.tabla')) aria-current="page" @endif
+       class="flex-1 text-center py-4 text-sm font-semibold {{ request()->routeIs('publico.tabla') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
+        Tabla
+    </a>
+    <a href="{{ route('publico.goleadores', $campeonato->slug) }}"
+       @if (request()->routeIs('publico.goleadores')) aria-current="page" @endif
+       class="flex-1 text-center py-4 text-sm font-semibold {{ request()->routeIs('publico.goleadores') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
+        Goleadores
+    </a>
 </nav>
 @endsection

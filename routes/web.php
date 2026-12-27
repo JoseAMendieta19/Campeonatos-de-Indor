@@ -11,6 +11,7 @@ use App\Http\Controllers\Publico\CampeonatoPublicoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ResultadoController;
+use App\Http\Controllers\Admin\TablaController;
 
 Route::redirect('/', '/ingresar');
 
@@ -25,6 +26,9 @@ Route::get('/c/{campeonato:slug}/equipos/{equipo}', [CampeonatoPublicoController
 Route::get('/c/{campeonato:slug}/partidos/{dia?}', [CampeonatoPublicoController::class, 'partidos'])
     ->where('dia', '[0-9]{4}-[0-9]{2}-[0-9]{2}')
     ->name('publico.partidos');
+
+Route::get('/c/{campeonato:slug}/tabla', [CampeonatoPublicoController::class, 'tabla'])->name('publico.tabla');
+Route::get('/c/{campeonato:slug}/goleadores', [CampeonatoPublicoController::class, 'goleadores'])->name('publico.goleadores');
 
 // ---------- Login ----------
 Route::middleware('guest')->group(function () {
@@ -53,6 +57,8 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('campeonatos/{campeonato}/dias/{dia}/publicar', [DiaController::class, 'publicar'])
         ->where('dia', '[0-9]{4}-[0-9]{2}-[0-9]{2}')
         ->name('admin.dias.publicar');
+    
+    Route::get('campeonatos/{campeonato}/tabla', [TablaController::class, 'index'])->name('admin.tabla.index');
 
     Route::resource('fechas.partidos', PartidoController::class)
         ->except(['index', 'show'])

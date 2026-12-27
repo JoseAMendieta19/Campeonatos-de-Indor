@@ -34,4 +34,8 @@
     <h2 class="font-bold text-lg">Programación por días</h2>
     <p class="text-gray-600">Publica lo que ven los jugadores, día por día</p>
 </a>
+<a href="{{ route('admin.tabla.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Tabla y goleadores</h2>
+    <p class="text-gray-600">Posiciones, empates y máximos anotadores</p>
+</a>
 @endsection

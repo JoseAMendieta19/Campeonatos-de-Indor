@@ -64,6 +64,7 @@ class EquipoController extends Controller
             'dt_nombre' => ['required', 'string', 'max:100'],
             'dt_fecha_nacimiento' => ['required', 'date', 'before:-15 years', 'after:-90 years'],
             'valor_inscripcion' => ['required', 'numeric', 'min:0', 'max:9999'],
+            'desempate' => ['nullable', 'integer', 'min:1', 'max:99'],
         ], [
             'nombre.required' => 'Escribe el nombre del equipo.',
             'nombre.unique' => 'Ya hay un equipo con ese nombre en este campeonato.',
@@ -73,6 +74,7 @@ class EquipoController extends Controller
             'dt_fecha_nacimiento.after' => 'Esa fecha de nacimiento parece demasiado antigua.',
             'valor_inscripcion.required' => 'Escribe el valor de la inscripción (puede ser 0).',
             'valor_inscripcion.numeric' => 'El valor de la inscripción debe ser un número.',
+            'desempate.integer' => 'El orden de desempate debe ser un número entero.',
         ]);
     }
 }
