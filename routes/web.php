@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ResultadoController;
 use App\Http\Controllers\Admin\TablaController;
 use App\Http\Controllers\Admin\TarjetaController;
+use App\Http\Controllers\Admin\NoPresentacionController;
 
 Route::redirect('/', '/ingresar');
 
@@ -65,6 +66,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('equipos/{equipo}/tarjetas', [TarjetaController::class, 'equipo'])->name('admin.tarjetas.equipo');
     Route::post('tarjetas/{tarjeta}/pago', [TarjetaController::class, 'alternarPago'])->name('admin.tarjetas.pago');
     Route::post('equipos/{equipo}/tarjetas/pagar', [TarjetaController::class, 'pagarTodas'])->name('admin.tarjetas.pagar-todas');
+
+    Route::post('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'store'])->name('admin.no-presentacion.store');
+    Route::delete('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'destroy'])->name('admin.no-presentacion.destroy');
 
     Route::resource('fechas.partidos', PartidoController::class)
         ->except(['index', 'show'])

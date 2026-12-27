@@ -64,10 +64,10 @@ class Estadisticas
 
                 return $fila;
             })
-            ->sort(fn ($a, $b) => [
-                $b['pts'], $b['dg'], $b['gf'], $a['equipo']->desempate ?? 9999, mb_strtolower($a['equipo']->nombre),
+                        ->sort(fn ($a, $b) => [
+                (int) $a['equipo']->eliminado, $b['pts'], $b['dg'], $b['gf'], $a['equipo']->desempate ?? 9999, mb_strtolower($a['equipo']->nombre),
             ] <=> [
-                $a['pts'], $a['dg'], $a['gf'], $b['equipo']->desempate ?? 9999, mb_strtolower($b['equipo']->nombre),
+                (int) $b['equipo']->eliminado, $a['pts'], $a['dg'], $a['gf'], $b['equipo']->desempate ?? 9999, mb_strtolower($b['equipo']->nombre),
             ])
             ->values()
             ->all();
@@ -77,7 +77,8 @@ class Estadisticas
             $a = $lista[$i];
             $b = $lista[$i + 1];
 
-            if ($a['pj'] > 0 && $b['pj'] > 0
+            if (! $a['equipo']->eliminado && ! $b['equipo']->eliminado
+                && $a['pj'] > 0 && $b['pj'] > 0
                 && $a['pts'] === $b['pts'] && $a['dg'] === $b['dg'] && $a['gf'] === $b['gf']
                 && $a['equipo']->desempate === $b['equipo']->desempate) {
                 $lista[$i]['empatado'] = true;

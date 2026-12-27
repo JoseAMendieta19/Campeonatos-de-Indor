@@ -17,6 +17,40 @@
     @endif
 </div>
 
+@if ($partido->estado === 'no_presentacion')
+    @php
+        $ausente = $partido->equipo_ausente_id === $partido->local_id ? $partido->local : $partido->visitante;
+    @endphp
+    <div class="rounded-lg border border-red-700 bg-red-100 p-4 space-y-3">
+        <p class="font-bold text-red-800">No se presentó: {{ $ausente->nombre }}</p>
+        <p class="text-sm">Partido 3-0 para el rival. {{ $ausente->nombre }} lleva {{ $ausente->no_presentaciones }} {{ $ausente->no_presentaciones === 1 ? 'ausencia' : 'ausencias' }}.</p>
+        @if ($ausente->eliminado)
+            <p class="text-sm font-semibold">Este equipo está ELIMINADO del campeonato.</p>
+        @else
+            <form method="POST" action="{{ route('admin.no-presentacion.destroy', $partido) }}"
+                  onsubmit="return confirm('¿Deshacer la no presentación de {{ $ausente->nombre }}?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-4 py-3 font-semibold">Deshacer no presentación</button>
+            </form>
+        @endif
+    </div>
+@elseif ($partido->goles_local === null)
+    <div class="rounded-lg border border-gray-300 bg-white p-4 space-y-3">
+        <p class="font-bold">¿Alguno no se presentó?</p>
+        <div class="flex flex-wrap gap-3">
+            @foreach ([$partido->local, $partido->visitante] as $equipoAusente)
+                <form method="POST" action="{{ route('admin.no-presentacion.store', $partido) }}"
+                      onsubmit="return confirm('{{ $equipoAusente->no_presentaciones >= 1 ? 'ATENCIÓN: es la 2.ª ausencia de '.$equipoAusente->nombre.'. Quedará ELIMINADO y todos sus partidos pasarán a 3-0 en contra. ¿Continuar?' : 'Marcar que '.$equipoAusente->nombre.' no se presentó. El partido quedará 3-0 para el rival. ¿Continuar?' }}')">
+                    @csrf
+                    <input type="hidden" name="equipo_ausente_id" value="{{ $equipoAusente->id }}">
+                    <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-4 py-3 font-semibold">No se presentó {{ $equipoAusente->nombre }}</button>
+                </form>
+            @endforeach
+        </div>
+    </div>
+@endif
+
 @if ($errors->any())
     <div role="alert" class="rounded-lg border border-red-700 bg-red-100 p-3 text-sm">
         <ul class="list-disc pl-5">
@@ -27,6 +61,7 @@
     </div>
 @endif
 
+@if ($partido->estado !== 'no_presentacion')
 <form method="POST" action="{{ route('admin.resultados.update', $partido) }}" class="space-y-4">
     @csrf
     @method('PUT')
@@ -83,6 +118,8 @@
 
     <button type="submit" class="rounded-lg bg-green-800 text-white px-5 py-3 font-semibold">Guardar resultado</button>
 </form>
+@endif
+
 
 @if ($partido->goles_local !== null)
     <form method="POST" action="{{ route('admin.resultados.destroy', $partido) }}"

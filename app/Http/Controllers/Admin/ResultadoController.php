@@ -53,6 +53,11 @@ class ResultadoController extends Controller
 
     public function update(Request $request, Partido $partido)
     {
+        
+        if ($partido->estado === 'no_presentacion') {
+            return back()->with('error', 'Este partido es una no presentación (3-0). Para cambiarlo usa "Deshacer no presentación".');
+        }
+        
         $request->validate([
             'goles.*' => ['nullable', 'integer', 'min:0', 'max:20'],
             'autogoles_local' => ['nullable', 'integer', 'min:0', 'max:10'],
@@ -121,6 +126,10 @@ class ResultadoController extends Controller
 
     public function destroy(Partido $partido)
     {
+        if ($partido->estado === 'no_presentacion') {
+            return back()->with('error', 'Este partido es una no presentación (3-0). Para cambiarlo usa "Deshacer no presentación".');
+        }
+
         if ($partido->tarjetas()->where('pagada', true)->exists()) {
             return back()->with('error', 'No se puede borrar el resultado: hay tarjetas de este partido que ya están pagadas. Desmárcalas primero en Tarjetas y cobros.');
         }

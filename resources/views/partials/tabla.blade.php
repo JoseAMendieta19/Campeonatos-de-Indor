@@ -15,12 +15,12 @@
         </thead>
         <tbody>
             @foreach ($filas as $fila)
-                <tr class="border-t border-gray-200 {{ $fila['equipo']->eliminado ? 'text-gray-600' : '' }}">
+                <tr class="border-t border-gray-200 {{ $fila['equipo']->eliminado ? 'bg-red-50 text-red-800' : '' }}">'' }}">
                     <td class="px-2 py-3">{{ $loop->iteration }}</td>
                     <th scope="row" class="px-2 py-3 text-left font-semibold">
                         {{ $fila['equipo']->nombre }}
                         @if ($fila['equipo']->eliminado)
-                            <span class="block text-xs font-normal">Eliminado</span>
+                            <span class="block text-xs font-bold">Eliminado por no presentaciones</span>
                         @endif
                         @if ($admin && $fila['empatado'])
                             <span class="block text-xs font-bold text-orange-800">Empate total</span>
