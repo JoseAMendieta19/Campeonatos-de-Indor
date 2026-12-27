@@ -17,6 +17,13 @@ class CampeonatoController extends Controller
         return view('admin.campeonatos.index', compact('campeonatos'));
     }
 
+    public function show(Campeonato $campeonato)
+    {
+        $campeonato->loadCount('equipos');
+
+        return view('admin.campeonatos.panel', compact('campeonato'));
+    }
+
     public function create()
     {
         $campeonato = new Campeonato([

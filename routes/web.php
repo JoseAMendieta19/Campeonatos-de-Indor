@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CampeonatoController;
+use App\Http\Controllers\Admin\EquipoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('/salir', [SesionController::class, 'salir'])->name('salir');
 
     Route::resource('campeonatos', CampeonatoController::class)
-        ->except(['show', 'destroy'])
+        ->except(['destroy'])
         ->names('admin.campeonatos');
+
+    Route::resource('campeonatos.equipos', EquipoController::class)
+        ->except(['show', 'destroy'])
+        ->shallow()
+        ->names('admin.equipos');
 });

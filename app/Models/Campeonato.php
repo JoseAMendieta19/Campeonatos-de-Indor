@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Campeonato extends Model
 {
@@ -14,5 +15,10 @@ class Campeonato extends Model
             'precio_amarilla' => 'decimal:2',
             'precio_roja' => 'decimal:2',
         ];
+    }
+
+    public function equipos(): HasMany
+    {
+        return $this->hasMany(Equipo::class);
     }
 }
