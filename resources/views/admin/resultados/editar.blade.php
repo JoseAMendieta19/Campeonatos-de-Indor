@@ -35,7 +35,7 @@
             </form>
         @endif
     </div>
-@elseif ($partido->goles_local === null)
+@elseif ($partido->goles_local === null && ! $partido->llave_id)
     <div class="rounded-lg border border-gray-300 bg-white p-4 space-y-3">
         <p class="font-bold">¿Alguno no se presentó?</p>
         <div class="flex flex-wrap gap-3">
@@ -49,6 +49,11 @@
             @endforeach
         </div>
     </div>
+@endif
+@if ($partido->llave_id)
+    <p class="text-sm rounded-lg border border-blue-300 bg-blue-50 p-3">
+        Partido de una llave de eliminación. Los penales de desempate no se anotan aquí: se registran en "Sorteo del play off" cuando el global queda empatado.
+    </p>
 @endif
 
 @if ($errors->any())

@@ -17,6 +17,10 @@ class NoPresentacionController extends Controller
             return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
         }
 
+        if ($partido->llave_id) {
+            return back()->with('error', 'La no presentación en llaves de eliminación todavía no está definida: consúltalo con el organizador.');
+        }
+
         $request->validate([
             'equipo_ausente_id' => ['required', 'in:'.$partido->local_id.','.$partido->visitante_id],
         ], [

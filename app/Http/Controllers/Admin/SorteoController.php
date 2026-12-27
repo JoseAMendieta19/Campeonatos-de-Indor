@@ -11,6 +11,7 @@ use App\Models\Partido;
 use App\Services\Estadisticas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Llaves;
 
 class SorteoController extends Controller
 {
@@ -25,16 +26,17 @@ class SorteoController extends Controller
         $fase = $this->fasePlayoff($campeonato);
 
         $llaves = $fase
-            ? Llave::where('fase_id', $fase->id)->with('equipoA', 'equipoB', 'partidos.fecha')->orderBy('posicion')->get()
+            ? Llave::where('fase_id', $fase->id)->with('equipoA', 'equipoB', 'ganador', 'partidos.fecha', 'partidos.local', 'partidos.visitante')->orderBy('posicion')->get()
             : collect();
 
         $fechas = $fase ? Fecha::where('fase_id', $fase->id)->orderBy('numero')->get() : collect();
+        $resumenes = $llaves->mapWithKeys(fn ($llave) => [$llave->id => Llaves::resumen($llave)]);
 
         $habilitado = $campeonato->estado === 'primera_fase_cerrada' && ! $fase;
         $hayJugados = $llaves->flatMap->partidos->contains(fn ($p) => $p->yaSeJugo());
 
         return view('admin.sorteo.mostrar', compact(
-            'campeonato', 'directos', 'clasificados', 'fase', 'llaves', 'fechas', 'habilitado', 'hayJugados'
+            'campeonato', 'directos', 'clasificados', 'fase', 'llaves', 'fechas', 'habilitado', 'hayJugados','resumenes'
         ));
     }
 

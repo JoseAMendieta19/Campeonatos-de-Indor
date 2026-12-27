@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\NoPresentacionController;
 use App\Http\Controllers\Admin\CupoController;
 use App\Http\Controllers\Admin\CierrePrimeraFaseController;
 use App\Http\Controllers\Admin\SorteoController;
+use App\Http\Controllers\Admin\LlaveController;
 
 Route::redirect('/', '/ingresar');
 
@@ -104,4 +105,6 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('campeonatos/{campeonato}/sorteo/automatico', [SorteoController::class, 'automatico'])->name('admin.sorteo.automatico');
     Route::post('campeonatos/{campeonato}/sorteo/manual', [SorteoController::class, 'manual'])->name('admin.sorteo.manual');
     Route::delete('campeonatos/{campeonato}/sorteo', [SorteoController::class, 'destroy'])->name('admin.sorteo.destroy');
+
+    Route::put('llaves/{llave}/penales', [LlaveController::class, 'penales'])->name('admin.llaves.penales');
 });

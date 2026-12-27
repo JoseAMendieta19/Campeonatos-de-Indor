@@ -8,6 +8,8 @@ use App\Models\Partido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use App\Models\Llave;
+use App\Services\Llaves;
 
 class ResultadoController extends Controller
 {
@@ -124,7 +126,13 @@ class ResultadoController extends Controller
             ]);
         });
 
-        return $this->volver($partido)->with('ok', "Resultado guardado: {$golesLocal} - {$golesVisitante}.");
+        $mensaje = "Resultado guardado: {$golesLocal} - {$golesVisitante}.";
+
+        if ($partido->llave_id && $llave = Llave::find($partido->llave_id)) {
+            $mensaje .= Llaves::actualizar($llave);
+        }
+
+        return $this->volver($partido)->with('ok', $mensaje);
     }
 
     public function destroy(Partido $partido)
@@ -147,6 +155,10 @@ class ResultadoController extends Controller
             $partido->tarjetas()->delete();
             $partido->update(['goles_local' => null, 'goles_visitante' => null, 'estado' => 'programado']);
         });
+
+        if ($partido->llave_id && $llave = Llave::find($partido->llave_id)) {
+            Llaves::actualizar($llave);
+        }
 
         return $this->volver($partido)->with('ok', 'Resultado borrado.');
     }
