@@ -26,4 +26,8 @@
     <h2 class="font-bold text-lg">Equipos</h2>
     <p class="text-gray-600">{{ $campeonato->equipos_count }} inscritos</p>
 </a>
+<a href="{{ route('admin.calendario.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Calendario</h2>
+    <p class="text-gray-600">Fechas y partidos de la primera fase</p>
+</a>
 @endsection

@@ -21,4 +21,9 @@ class Campeonato extends Model
     {
         return $this->hasMany(Equipo::class);
     }
+
+    public function fases(): HasMany
+    {
+        return $this->hasMany(Fase::class);
+    }
 }
