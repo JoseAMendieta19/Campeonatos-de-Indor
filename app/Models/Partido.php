@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,6 +13,7 @@ class Partido extends Model
         'visitante_id',
         'dia',
         'hora',
+        'publicado',
         'goles_local',
         'goles_visitante',
         'estado',
@@ -22,6 +24,7 @@ class Partido extends Model
     {
         return [
             'dia' => 'date',
+            'publicado' => 'boolean',
         ];
     }
 
@@ -43,5 +46,18 @@ class Partido extends Model
     public function yaSeJugo(): bool
     {
         return $this->goles_local !== null || $this->estado !== 'programado';
+    }
+
+    protected function etiquetaFecha(): Attribute
+    {
+        return Attribute::get(function () {
+            $fecha = $this->fecha;
+
+            if ($fecha->fase->tipo === 'liga') {
+                return 'Fecha '.$fecha->numero;
+            }
+
+            return $fecha->fase->nombre.($fecha->etiqueta ? ' · '.$fecha->etiqueta : '');
+        });
     }
 }

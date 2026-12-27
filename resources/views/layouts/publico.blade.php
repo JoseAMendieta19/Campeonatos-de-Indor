@@ -6,7 +6,20 @@
     <a href="{{ route('publico.campeonato', $campeonato->slug) }}" class="text-2xl font-bold">{{ $campeonato->nombre }}</a>
 </header>
 
-<main class="p-4 max-w-2xl mx-auto space-y-3">
+<main class="p-4 pb-28 max-w-2xl mx-auto space-y-3">
     @yield('publico')
 </main>
+
+<nav aria-label="Secciones" class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-300 flex">
+    <a href="{{ route('publico.campeonato', $campeonato->slug) }}"
+       @if (request()->routeIs('publico.campeonato', 'publico.equipo')) aria-current="page" @endif
+       class="flex-1 text-center py-4 text-sm font-semibold {{ request()->routeIs('publico.campeonato', 'publico.equipo') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
+        Equipos
+    </a>
+    <a href="{{ route('publico.partidos', $campeonato->slug) }}"
+       @if (request()->routeIs('publico.partidos')) aria-current="page" @endif
+       class="flex-1 text-center py-4 text-sm font-semibold {{ request()->routeIs('publico.partidos') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
+        Partidos
+    </a>
+</nav>
 @endsection

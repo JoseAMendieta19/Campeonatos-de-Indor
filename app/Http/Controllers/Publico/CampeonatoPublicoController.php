@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Publico;
 use App\Http\Controllers\Controller;
 use App\Models\Campeonato;
 use App\Models\Equipo;
+use App\Models\Partido;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class CampeonatoPublicoController extends Controller
 {
@@ -21,5 +24,38 @@ class CampeonatoPublicoController extends Controller
         $porCategoria = $jugadores->countBy('categoria');
 
         return view('publico.equipo', compact('campeonato', 'equipo', 'jugadores', 'porCategoria'));
+    }
+
+        public function partidos(Campeonato $campeonato, ?string $dia = null)
+    {
+        $partidos = Partido::whereHas('fecha.fase', fn ($q) => $q->where('campeonato_id', $campeonato->id))
+            ->where('publicado', true)
+            ->whereNotNull('dia')
+            ->with('local', 'visitante', 'fecha.fase')
+            ->orderBy('dia')
+            ->orderBy('hora')
+            ->get();
+
+        if ($partidos->isEmpty()) {
+            return view('publico.partidos', ['campeonato' => $campeonato, 'vacio' => true]);
+        }
+
+        $porDia = $partidos->groupBy(fn ($p) => $p->dia->format('Y-m-d'));
+        $dias = $porDia->keys();
+
+        // Por defecto: el primer día desde hoy en adelante; si ya pasaron todos, el último.
+        $hoy = now()->format('Y-m-d');
+        $actual = $dia ?? ($dias->first(fn ($d) => $d >= $hoy) ?? $dias->last());
+        abort_unless($porDia->has($actual), 404);
+
+        $chips = $dias->map(fn ($d) => [
+            'valor' => $d,
+            'etiqueta' => Str::ucfirst(Carbon::parse($d)->locale('es')->isoFormat('ddd D MMM')),
+        ]);
+        $titulo = Str::ucfirst(Carbon::parse($actual)->locale('es')->isoFormat('dddd D [de] MMMM'));
+        $partidosDelDia = $porDia[$actual];
+        $vacio = false;
+
+        return view('publico.partidos', compact('campeonato', 'vacio', 'chips', 'actual', 'titulo', 'partidosDelDia'));
     }
 }

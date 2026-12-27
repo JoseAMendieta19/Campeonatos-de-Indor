@@ -7,12 +7,11 @@
     <a href="{{ route('admin.calendario.index', $campeonato) }}" class="text-sm text-green-800 underline">&larr; Calendario de {{ $campeonato->nombre }}</a>
 </div>
 
-<div class="flex items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold">Fecha {{ $fecha->numero }}</h1>
-    <span class="rounded-full border px-3 py-1 text-sm font-bold {{ $fecha->publicada ? 'border-green-800 bg-green-100 text-green-900' : 'border-gray-500 text-gray-700' }}">
-        {{ $fecha->publicada ? 'Publicada' : 'Borrador' }}
-    </span>
-</div>
+<h1 class="text-2xl font-bold">Fecha {{ $fecha->numero }}</h1>
+<p class="text-sm text-gray-700">
+    Aquí asignas días y horas. Para que los jugadores vean los partidos, publícalos por día en
+    <a href="{{ route('admin.dias.index', $campeonato) }}" class="text-green-800 underline">Programación por días</a>.
+</p>
 
 <section class="space-y-2">
     @foreach ($ordenados as $partido)
@@ -77,17 +76,10 @@
 </form>
 
 <div class="flex flex-wrap gap-3">
-    <form method="POST" action="{{ route('admin.fechas.publicar', $fecha) }}">
-        @csrf
-        <button type="submit" class="rounded-lg bg-orange-700 text-white px-5 py-3 font-semibold">
-            {{ $fecha->publicada ? 'Ocultar esta fecha' : 'Publicar esta fecha' }}
-        </button>
-    </form>
-
     <form method="POST" action="{{ route('admin.fechas.limpiar', $fecha) }}"
-          onsubmit="return confirm('¿Borrar los días y horas de esta fecha?')">
-        @csrf
-        <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-5 py-3 font-semibold">Borrar horarios</button>
-    </form>
+      onsubmit="return confirm('¿Borrar los días y horas de esta fecha?')">
+    @csrf
+    <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-5 py-3 font-semibold">Borrar horarios</button>
+</form>
 </div>
 @endsection

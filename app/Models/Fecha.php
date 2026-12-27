@@ -8,14 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Fecha extends Model
 {
-    protected $fillable = ['numero', 'etiqueta', 'publicada'];
-
-    protected function casts(): array
-    {
-        return [
-            'publicada' => 'boolean',
-        ];
-    }
+    protected $fillable = ['numero', 'etiqueta'];
 
     public function fase(): BelongsTo
     {

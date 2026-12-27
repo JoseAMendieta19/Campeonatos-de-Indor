@@ -66,19 +66,10 @@ class FechaController extends Controller
 
     public function limpiar(Fecha $fecha)
     {
-        $fecha->partidos()->whereNull('goles_local')->update(['dia' => null, 'hora' => null]);
+            $fecha->partidos()->whereNull('goles_local')->update(['dia' => null, 'hora' => null, 'publicado' => false]);
 
         return redirect()->route('admin.fechas.show', $fecha)->with('ok', 'Horarios borrados. Los partidos ya jugados no se tocaron.');
     }
 
-    public function publicar(Fecha $fecha)
-    {
-        $fecha->update(['publicada' => ! $fecha->publicada]);
-
-        $mensaje = $fecha->publicada
-            ? 'Fecha publicada. Los jugadores ya la pueden ver.'
-            : 'Fecha oculta. Los jugadores ya no la ven.';
-
-        return redirect()->route('admin.fechas.show', $fecha)->with('ok', $mensaje);
-    }
+    
 }

@@ -30,4 +30,8 @@
     <h2 class="font-bold text-lg">Calendario</h2>
     <p class="text-gray-600">Fechas y partidos de la primera fase</p>
 </a>
+<a href="{{ route('admin.dias.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-bold text-lg">Programación por días</h2>
+    <p class="text-gray-600">Publica lo que ven los jugadores, día por día</p>
+</a>
 @endsection

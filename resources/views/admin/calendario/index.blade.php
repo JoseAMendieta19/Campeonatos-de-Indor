@@ -41,10 +41,7 @@
     @foreach ($fechas as $fecha)
                 <article class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
             <div class="flex items-center justify-between gap-3">
-                <h2 class="font-bold text-lg">
-                    Fecha {{ $fecha->numero }}
-                    <span class="ml-2 text-xs font-bold text-gray-700">{{ $fecha->publicada ? 'Publicada' : 'Borrador' }}</span>
-                </h2>
+                <h2 class="font-bold text-lg">Fecha {{ $fecha->numero }}</h2>
                 <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">Abrir</a>
             </div>
 
