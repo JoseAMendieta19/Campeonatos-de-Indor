@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Campeonato;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class CampeonatoController extends Controller
+{
+    public function index()
+    {
+        $campeonatos = Campeonato::latest()->get();
+
+        return view('admin.campeonatos.index', compact('campeonatos'));
+    }
+
+    public function create()
+    {
+        $campeonato = new Campeonato([
+            'precio_amarilla' => 0.50,
+            'precio_roja' => 1.00,
+        ]);
+
+        return view('admin.campeonatos.crear', compact('campeonato'));
+    }
+
+    public function store(Request $request)
+    {
+        $datos = $this->validar($request);
+        $datos['slug'] = $this->slugUnico($datos['nombre']);
+
+        Campeonato::create($datos);
+
+        return redirect()->route('admin.campeonatos.index')->with('ok', 'Campeonato creado.');
+    }
+
+    public function edit(Campeonato $campeonato)
+    {
+        return view('admin.campeonatos.editar', compact('campeonato'));
+    }
+
+    public function update(Request $request, Campeonato $campeonato)
+    {
+        $campeonato->update($this->validar($request, $campeonato));
+
+        return redirect()->route('admin.campeonatos.index')->with('ok', 'Cambios guardados.');
+    }
+
+    private function validar(Request $request, ?Campeonato $campeonato = null): array
+    {
+        return $request->validate([
+            'nombre' => ['required', 'string', 'max:100', Rule::unique('campeonatos', 'nombre')->ignore($campeonato)],
+            'precio_amarilla' => ['required', 'numeric', 'min:0', 'max:100'],
+            'precio_roja' => ['required', 'numeric', 'min:0', 'max:100'],
+        ], [
+            'nombre.required' => 'Escribe el nombre del campeonato.',
+            'nombre.unique' => 'Ya existe un campeonato con ese nombre.',
+            'nombre.max' => 'El nombre es muy largo (máximo 100 letras).',
+            'precio_amarilla.required' => 'Escribe el valor de la tarjeta amarilla.',
+            'precio_amarilla.numeric' => 'El valor de la amarilla debe ser un número.',
+            'precio_roja.required' => 'Escribe el valor de la tarjeta roja.',
+            'precio_roja.numeric' => 'El valor de la roja debe ser un número.',
+        ]);
+    }
+
+    private function slugUnico(string $nombre): string
+    {
+        $base = Str::slug($nombre) ?: 'campeonato';
+        $slug = $base;
+        $n = 2;
+
+        while (Campeonato::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$n++;
+        }
+
+        return $slug;
+    }
+}
