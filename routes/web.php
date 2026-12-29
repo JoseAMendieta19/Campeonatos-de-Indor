@@ -59,7 +59,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::resource('campeonatos', CampeonatoController::class)
         ->except(['destroy'])
         ->names('admin.campeonatos');
-
+    Route::delete('campeonatos/{campeonato}', [CampeonatoController::class, 'destroy'])->name('admin.campeonatos.destroy');
     Route::get('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'index'])->name('admin.calendario.index');
     Route::post('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'generar'])->name('admin.calendario.generar');
     Route::delete('campeonatos/{campeonato}/calendario', [CalendarioController::class, 'reiniciar'])->name('admin.calendario.reiniciar');

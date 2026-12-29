@@ -3,9 +3,14 @@
 @section('titulo', $campeonato->nombre)
 
 @section('admin')
-<div>
-    <a href="{{ route('admin.campeonatos.index') }}" class="text-sm text-green-800 underline">&larr; Todos los campeonatos</a>
-    <h1 class="text-2xl font-bold mt-1">{{ $campeonato->nombre }}</h1>
+<div class="flex items-start justify-between gap-3">
+    <div>
+        <a href="{{ route('admin.campeonatos.index') }}" class="text-sm text-green-800 underline">&larr; Todos los campeonatos</a>
+        <h1 class="text-2xl font-bold mt-1">{{ $campeonato->nombre }}</h1>
+    </div>
+    <a href="{{ route('admin.campeonatos.edit', $campeonato) }}" class="shrink-0 rounded-lg border border-gray-500 px-4 py-3 text-sm font-semibold text-gray-800">
+        <span aria-hidden="true">⚙</span> Configuración
+    </a>
 </div>
 
 <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">

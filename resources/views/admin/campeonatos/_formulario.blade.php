@@ -49,5 +49,5 @@
 
 <div class="flex gap-3">
     <button type="submit" class="rounded-lg bg-green-800 text-white px-5 py-3 font-semibold">Guardar</button>
-    <a href="{{ route('admin.campeonatos.index') }}" class="rounded-lg border border-gray-400 px-5 py-3 font-semibold">Cancelar</a>
+    <a href="{{ $campeonato->exists ? route('admin.campeonatos.show', $campeonato) : route('admin.campeonatos.index') }}" class="rounded-lg border border-gray-400 px-5 py-3 font-semibold">Cancelar</a>
 </div>

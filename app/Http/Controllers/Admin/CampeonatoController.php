@@ -7,6 +7,15 @@ use App\Models\Campeonato;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Models\Fase;
+use App\Models\Fecha;
+use App\Models\Gol;
+use App\Models\Jugador;
+use App\Models\Llave;
+use App\Models\Partido;
+use App\Models\Tarjeta;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class CampeonatoController extends Controller
 {
@@ -46,7 +55,13 @@ class CampeonatoController extends Controller
 
     public function edit(Campeonato $campeonato)
     {
-        return view('admin.campeonatos.editar', compact('campeonato'));
+        $resumen = [
+            'equipos' => $campeonato->equipos()->count(),
+            'jugadores' => Jugador::whereHas('equipo', fn ($q) => $q->where('campeonato_id', $campeonato->id))->count(),
+            'partidos' => Partido::whereHas('fecha.fase', fn ($q) => $q->where('campeonato_id', $campeonato->id))->count(),
+        ];
+
+        return view('admin.campeonatos.configuracion', compact('campeonato', 'resumen'));
     }
 
     public function update(Request $request, Campeonato $campeonato)
@@ -55,7 +70,45 @@ class CampeonatoController extends Controller
         // La inscripción es igual para todos: si cambió, cambia en todos los equipos (la marca de "pagó" no se toca).
         $campeonato->equipos()->update(['valor_inscripcion' => $campeonato->valor_inscripcion]);
 
-        return redirect()->route('admin.campeonatos.index')->with('ok', 'Cambios guardados.');
+        return redirect()->route('admin.campeonatos.show', $campeonato)->with('ok', 'Cambios guardados.');
+    }
+
+     public function destroy(Request $request, Campeonato $campeonato)
+    {
+        // Este campo solo lo llena la pantalla cuando se aceptaron los dos avisos.
+        if ($request->input('confirmacion') !== 'si') {
+            return back()->with('error', 'Para eliminar el campeonato debes aceptar los dos avisos.');
+        }
+
+        $nombre = $campeonato->nombre;
+        $fotos = [];
+
+        DB::transaction(function () use ($campeonato, &$fotos) {
+            $faseIds = Fase::where('campeonato_id', $campeonato->id)->pluck('id');
+            $fechaIds = Fecha::whereIn('fase_id', $faseIds)->pluck('id');
+            $partidoIds = Partido::whereIn('fecha_id', $fechaIds)->pluck('id');
+
+            Gol::whereIn('partido_id', $partidoIds)->delete();
+            Tarjeta::whereIn('partido_id', $partidoIds)->delete();
+            Partido::whereIn('id', $partidoIds)->delete();
+            Llave::whereIn('fase_id', $faseIds)->delete();
+            Fecha::whereIn('id', $fechaIds)->delete();
+            Fase::whereIn('id', $faseIds)->delete();
+
+            $equipoIds = $campeonato->equipos()->pluck('id');
+            $fotos = Jugador::whereIn('equipo_id', $equipoIds)->whereNotNull('foto')->pluck('foto')->all();
+
+            Jugador::whereIn('equipo_id', $equipoIds)->delete();
+            $campeonato->equipos()->delete();
+            $campeonato->delete();
+        });
+
+        // Las fotos se borran del disco solo si la base de datos se borró bien.
+        if ($fotos) {
+            Storage::disk('public')->delete($fotos);
+        }
+
+        return redirect()->route('admin.campeonatos.index')->with('ok', "Campeonato «{$nombre}» eliminado.");
     }
 
     private function validar(Request $request, ?Campeonato $campeonato = null): array

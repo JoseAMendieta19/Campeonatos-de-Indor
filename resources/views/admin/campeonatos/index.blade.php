@@ -16,7 +16,6 @@
         </div>
         <div class="flex gap-2">
             <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">Abrir</a>
-            <a href="{{ route('admin.campeonatos.edit', $campeonato) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Editar</a>
         </div>
     </article>
 @empty
