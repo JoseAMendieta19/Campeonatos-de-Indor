@@ -4,14 +4,16 @@
 
 @section('admin')
 <div>
-    <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; {{ $campeonato->nombre }}</a>
+    <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; <span data-actualizar="nombre">{{ $campeonato->nombre }}</span></a>
 </div>
 
 <h1 class="text-2xl font-bold">Configuración del campeonato</h1>
 
-<form method="POST" action="{{ route('admin.campeonatos.update', $campeonato) }}" class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
+<form method="POST" action="{{ route('admin.campeonatos.update', $campeonato) }}"
+      data-edicion-controlada data-inicio="{{ $errors->any() ? 'edicion' : 'bloqueado' }}"
+      class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
     @method('PUT')
-    @include('admin.campeonatos._formulario')
+    @include('admin.campeonatos._formulario', ['controlada' => true])
 </form>
 
 <section class="rounded-xl border border-red-700 bg-red-50 p-4 space-y-3">
@@ -37,4 +39,6 @@
         <button type="submit" class="rounded-lg bg-red-700 text-white px-5 py-3 font-semibold">Eliminar campeonato</button>
     </form>
 </section>
+
+@include('admin.partials.edicion-controlada')
 @endsection

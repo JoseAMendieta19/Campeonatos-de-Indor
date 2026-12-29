@@ -70,6 +70,20 @@ class CampeonatoController extends Controller
         // La inscripción es igual para todos: si cambió, cambia en todos los equipos (la marca de "pagó" no se toca).
         $campeonato->equipos()->update(['valor_inscripcion' => $campeonato->valor_inscripcion]);
 
+        // El patrón de edición controlada pide JSON: así la pantalla se queda donde está y se actualiza sola.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'mensaje' => 'Cambios guardados.',
+                'nombre' => $campeonato->nombre,
+                'valores' => [
+                    'nombre' => $campeonato->nombre,
+                    'precio_amarilla' => number_format((float) $campeonato->precio_amarilla, 2, '.', ''),
+                    'precio_roja' => number_format((float) $campeonato->precio_roja, 2, '.', ''),
+                    'valor_inscripcion' => number_format((float) $campeonato->valor_inscripcion, 2, '.', ''),
+                ],
+            ]);
+        }
+
         return redirect()->route('admin.campeonatos.show', $campeonato)->with('ok', 'Cambios guardados.');
     }
 
