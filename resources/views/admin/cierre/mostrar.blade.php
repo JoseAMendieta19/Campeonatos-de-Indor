@@ -6,6 +6,7 @@
 <div>
     <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; {{ $campeonato->nombre }}</a>
 </div>
+@include('admin.partials.pestanas', ['grupo' => 'fase_final'])
 
 <h1 class="text-2xl font-bold">Cerrar la primera fase</h1>
 

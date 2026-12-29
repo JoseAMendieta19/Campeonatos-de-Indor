@@ -6,6 +6,7 @@
 <div>
     <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; {{ $campeonato->nombre }}</a>
 </div>
+@include('admin.partials.pestanas', ['grupo' => 'calendario'])
 
 <h1 class="text-2xl font-bold">Programación por días</h1>
 <p class="text-sm text-gray-700">Cada día reúne los partidos de todas las fechas. Los jugadores solo ven los días que publiques.</p>

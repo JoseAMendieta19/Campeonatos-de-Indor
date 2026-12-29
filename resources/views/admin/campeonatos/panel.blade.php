@@ -3,10 +3,23 @@
 @section('titulo', $campeonato->nombre)
 
 @section('admin')
+@php
+    $etapa = match ($campeonato->estado) {
+        'primera_fase' => 'Primera fase en juego',
+        'primera_fase_cerrada' => 'Primera fase cerrada',
+        'playoff' => 'Play off',
+        'cuartos' => 'Cuartos de final',
+        'semifinal' => 'Semifinales',
+        'final' => 'Final',
+        default => 'Eliminatorias',
+    };
+@endphp
+
 <div class="flex items-start justify-between gap-3">
     <div>
         <a href="{{ route('admin.campeonatos.index') }}" class="text-sm text-green-800 underline">&larr; Todos los campeonatos</a>
         <h1 class="text-2xl font-bold mt-1">{{ $campeonato->nombre }}</h1>
+        <p class="text-sm text-gray-700">Etapa: <strong>{{ $etapa }}</strong></p>
     </div>
     <a href="{{ route('admin.campeonatos.edit', $campeonato) }}" class="shrink-0 rounded-lg border border-gray-500 px-4 py-3 text-sm font-semibold text-gray-800">
         <span aria-hidden="true">⚙</span> Configuración
@@ -27,56 +40,38 @@
     </div>
 </div>
 
-<a href="{{ route('admin.equipos.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Equipos</h2>
-    <p class="text-gray-600">{{ $campeonato->equipos_count }} inscritos</p>
-</a>
-<a href="{{ route('admin.calendario.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Calendario</h2>
-    <p class="text-gray-600">Fechas y partidos de la primera fase</p>
-</a>
-<a href="{{ route('admin.dias.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Programación por días</h2>
-    <p class="text-gray-600">Publica lo que ven los jugadores, día por día</p>
-</a>
-<a href="{{ route('admin.tabla.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Tabla y goleadores</h2>
-    <p class="text-gray-600">Posiciones, empates y máximos anotadores</p>
-</a>
-<a href="{{ route('admin.tarjetas.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Tarjetas y cobros</h2>
-    <p class="text-gray-600">Amarillas, rojas y lo que debe cada equipo</p>
-</a>
-<a href="{{ route('admin.cupos.edit', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Cupos</h2>
-    <p class="text-gray-600">Cuántos pasan directo, van a play off o quedan eliminados</p>
-</a>
-<a href="{{ route('admin.cierre.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Cerrar primera fase</h2>
-    <p class="text-gray-600">
-        @if ($campeonato->estado === 'primera_fase')
-            Revisa si todo está listo y cierra la fase
-        @elseif ($campeonato->estado === 'primera_fase_cerrada')
-            Primera fase cerrada · sorteo habilitado
-        @else
-            Primera fase terminada
-        @endif
+<h2 class="pt-2 text-xs font-bold uppercase tracking-wide text-gray-600">Preparación</h2>
+
+<a href="{{ route('admin.equipos.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-3">
+    <h3 class="font-bold text-lg">Equipos y cupos</h3>
+    <p class="text-sm text-gray-600">
+        {{ $campeonato->equipos_count }} inscritos ·
+        {{ $campeonato->cupos_directos === null ? 'cupos sin definir' : 'cupos definidos' }}
     </p>
 </a>
-<a href="{{ route('admin.sorteo.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Sorteo del play off</h2>
-    <p class="text-gray-600">
-        @if ($campeonato->estado === 'primera_fase')
-            Se habilita al cerrar la primera fase
-        @elseif ($campeonato->estado === 'primera_fase_cerrada')
-            Habilitado: sortea las llaves
-        @else
-            Llaves y programación del play off
-        @endif
-    </p>
+
+<h2 class="pt-2 text-xs font-bold uppercase tracking-wide text-gray-600">Torneo en juego</h2>
+
+<a href="{{ route('admin.calendario.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-3">
+    <h3 class="font-bold text-lg">Calendario y programación</h3>
+    <p class="text-sm text-gray-600">Fechas, partidos y días publicados</p>
 </a>
-<a href="{{ route('admin.eliminatorias.show', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-4">
-    <h2 class="font-bold text-lg">Eliminatorias</h2>
-    <p class="text-gray-600">Cuartos, semifinales, final y tercer puesto</p>
+
+<a href="{{ route('admin.tabla.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-3">
+    <h3 class="font-bold text-lg">Tabla y goleadores</h3>
+    <p class="text-sm text-gray-600">Posiciones, empates y máximos anotadores</p>
+</a>
+
+<a href="{{ route('admin.tarjetas.index', $campeonato) }}" class="block bg-white rounded-xl border border-gray-200 p-3">
+    <h3 class="font-bold text-lg">Tarjetas y cobros</h3>
+    <p class="text-sm text-gray-600">Amarillas, rojas y lo que debe cada equipo</p>
+</a>
+
+<h2 class="pt-2 text-xs font-bold uppercase tracking-wide text-gray-600">Fase final</h2>
+
+<a href="{{ $campeonato->estado === 'primera_fase_cerrada' && ($campeonato->cupos_playoff ?? 0) > 0 ? route('admin.sorteo.show', $campeonato) : (in_array($campeonato->estado, ['primera_fase', 'primera_fase_cerrada'], true) ? route('admin.cierre.show', $campeonato) : route('admin.eliminatorias.show', $campeonato)) }}"
+   class="block bg-white rounded-xl border border-gray-200 p-3">
+    <h3 class="font-bold text-lg">Eliminatorias y play off</h3>
+    <p class="text-sm text-gray-600">{{ $etapa }} · cierre, sorteo y llaves</p>
 </a>
 @endsection

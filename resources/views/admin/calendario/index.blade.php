@@ -7,6 +7,8 @@
     <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; {{ $campeonato->nombre }}</a>
 </div>
 
+@include('admin.partials.pestanas', ['grupo' => 'calendario'])
+
 <h1 class="text-2xl font-bold">Calendario de la primera fase</h1>
 
 @if (! $fase)
