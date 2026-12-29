@@ -29,11 +29,11 @@
 </div>
 
 <div>
-    <label for="valor_inscripcion" class="block text-sm font-medium">Valor de la inscripción ($)</label>
-    <input id="valor_inscripcion" name="valor_inscripcion" type="number" step="0.01" min="0" required
-           value="{{ old('valor_inscripcion', $equipo->valor_inscripcion) }}"
-           class="mt-1 w-full rounded-lg border border-gray-300 p-3">
-    @error('valor_inscripcion') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+    <p class="block text-sm font-medium">Valor de la inscripción</p>
+    <p class="mt-1 rounded-lg bg-gray-100 p-3 text-gray-700">
+        ${{ number_format($campeonato->valor_inscripcion, 2) }}
+        <span class="block text-xs">Igual para todos los equipos. Se cambia en la edición del campeonato.</span>
+    </p>
 </div>
 
 <div>

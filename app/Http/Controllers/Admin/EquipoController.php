@@ -20,9 +20,7 @@ class EquipoController extends Controller
 
     public function create(Campeonato $campeonato)
     {
-        // Sugerimos el valor del último equipo inscrito, porque casi siempre es el mismo.
-        $sugerido = $campeonato->equipos()->latest('id')->value('valor_inscripcion') ?? 0;
-        $equipo = new Equipo(['valor_inscripcion' => $sugerido]);
+        $equipo = new Equipo();
 
         return view('admin.equipos.crear', compact('campeonato', 'equipo'));
     }
@@ -31,6 +29,7 @@ class EquipoController extends Controller
     {
         $datos = $this->validar($request, $campeonato);
         $datos['inscripcion_pagada'] = $request->boolean('inscripcion_pagada');
+        $datos['valor_inscripcion'] = $campeonato->valor_inscripcion;
 
         $campeonato->equipos()->create($datos);
 
@@ -63,7 +62,6 @@ class EquipoController extends Controller
             ],
             'dt_nombre' => ['required', 'string', 'max:100'],
             'dt_fecha_nacimiento' => ['required', 'date', 'before:-15 years', 'after:-90 years'],
-            'valor_inscripcion' => ['required', 'numeric', 'min:0', 'max:9999'],
             'desempate' => ['nullable', 'integer', 'min:1', 'max:99'],
         ], [
             'nombre.required' => 'Escribe el nombre del equipo.',
@@ -72,8 +70,6 @@ class EquipoController extends Controller
             'dt_fecha_nacimiento.date' => 'La fecha de nacimiento no es válida.',
             'dt_fecha_nacimiento.before' => 'El DT debe tener al menos 15 años.',
             'dt_fecha_nacimiento.after' => 'Esa fecha de nacimiento parece demasiado antigua.',
-            'valor_inscripcion.required' => 'Escribe el valor de la inscripción (puede ser 0).',
-            'valor_inscripcion.numeric' => 'El valor de la inscripción debe ser un número.',
             'desempate.integer' => 'El orden de desempate debe ser un número entero.',
         ]);
     }

@@ -31,6 +31,21 @@
         @error('precio_roja') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
 </div>
+<div>
+    <label for="valor_inscripcion" class="block text-sm font-medium">Valor de la inscripción por equipo ($)</label>
+    <input id="valor_inscripcion" name="valor_inscripcion" type="number" step="0.01" min="0" required
+           value="{{ old('valor_inscripcion', $campeonato->valor_inscripcion) }}"
+           class="mt-1 w-full rounded-lg border border-gray-300 p-3">
+    <p class="mt-1 text-xs text-gray-600">
+        @if ($campeonato->exists)
+            Es igual para todos los equipos. Si lo cambias, cambia para todos; los que ya pagaron siguen marcados como pagados.
+        @else
+            Es igual para todos los equipos. Podrás cambiarlo después.
+        @endif
+    </p>
+    @error('valor_inscripcion') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+</div>
+
 
 <div class="flex gap-3">
     <button type="submit" class="rounded-lg bg-green-800 text-white px-5 py-3 font-semibold">Guardar</button>

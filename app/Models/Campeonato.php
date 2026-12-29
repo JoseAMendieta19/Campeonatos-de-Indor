@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Campeonato extends Model
 {
-    protected $fillable = ['nombre', 'slug', 'precio_amarilla', 'precio_roja'];
+    protected $fillable = ['nombre', 'slug', 'precio_amarilla', 'precio_roja', 'valor_inscripcion'];
 
     protected function casts(): array
     {
         return [
             'precio_amarilla' => 'decimal:2',
             'precio_roja' => 'decimal:2',
+            'valor_inscripcion' => 'decimal:2',
         ];
     }
 

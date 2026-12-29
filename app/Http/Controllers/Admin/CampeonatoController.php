@@ -52,6 +52,8 @@ class CampeonatoController extends Controller
     public function update(Request $request, Campeonato $campeonato)
     {
         $campeonato->update($this->validar($request, $campeonato));
+        // La inscripción es igual para todos: si cambió, cambia en todos los equipos (la marca de "pagó" no se toca).
+        $campeonato->equipos()->update(['valor_inscripcion' => $campeonato->valor_inscripcion]);
 
         return redirect()->route('admin.campeonatos.index')->with('ok', 'Cambios guardados.');
     }
@@ -62,6 +64,7 @@ class CampeonatoController extends Controller
             'nombre' => ['required', 'string', 'max:100', Rule::unique('campeonatos', 'nombre')->ignore($campeonato)],
             'precio_amarilla' => ['required', 'numeric', 'min:0', 'max:100'],
             'precio_roja' => ['required', 'numeric', 'min:0', 'max:100'],
+            'valor_inscripcion' => ['required', 'numeric', 'min:0', 'max:9999'],
         ], [
             'nombre.required' => 'Escribe el nombre del campeonato.',
             'nombre.unique' => 'Ya existe un campeonato con ese nombre.',
@@ -70,6 +73,10 @@ class CampeonatoController extends Controller
             'precio_amarilla.numeric' => 'El valor de la amarilla debe ser un número.',
             'precio_roja.required' => 'Escribe el valor de la tarjeta roja.',
             'precio_roja.numeric' => 'El valor de la roja debe ser un número.',
+            'valor_inscripcion.required' => 'Escribe el valor de la inscripción por equipo (puede ser 0).',
+            'valor_inscripcion.numeric' => 'El valor de la inscripción debe ser un número.',
+            'valor_inscripcion.min' => 'El valor de la inscripción no puede ser negativo.',
+            'valor_inscripcion.max' => 'El valor de la inscripción es demasiado alto.',
         ]);
     }
 
