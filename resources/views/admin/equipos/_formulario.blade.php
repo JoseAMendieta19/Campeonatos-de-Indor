@@ -9,6 +9,24 @@
 </div>
 
 <div>
+    <label for="escudo" class="block text-sm font-medium">Escudo del equipo</label>
+    @if ($equipo->url_escudo)
+        <div class="mt-1 flex items-center gap-3">
+            <img src="{{ $equipo->url_escudo }}" alt="Escudo actual de {{ $equipo->nombre }}" class="h-16 w-16 rounded-full bg-gray-100 object-cover">
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="quitar_escudo" value="1" class="h-5 w-5">
+                Quitar el escudo
+            </label>
+        </div>
+        <p class="mt-1 text-xs text-gray-600">Para cambiarlo, elige otra imagen.</p>
+    @endif
+    <input id="escudo" name="escudo" type="file" accept="image/jpeg,image/png,image/webp"
+           class="mt-1 w-full rounded-lg border border-gray-300 bg-white p-3 text-sm">
+    <p class="mt-1 text-xs text-gray-600">JPG, PNG o WEBP, máximo 2 MB. Si el equipo no tiene escudo, déjalo vacío.</p>
+    @error('escudo') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+</div>
+
+<div>
     <label for="dt_nombre" class="block text-sm font-medium">Nombre del DT</label>
     <input id="dt_nombre" name="dt_nombre" type="text" maxlength="100" required
            value="{{ old('dt_nombre', $equipo->dt_nombre) }}"
@@ -26,6 +44,24 @@
         <p class="mt-1 text-xs text-gray-600">Edad actual: {{ $equipo->dt_edad }} años</p>
     @endif
     @error('dt_fecha_nacimiento') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+</div>
+
+<div>
+    <label for="dt_foto" class="block text-sm font-medium">Foto del DT</label>
+    @if ($equipo->url_dt_foto)
+        <div class="mt-1 flex items-center gap-3">
+            <img src="{{ $equipo->url_dt_foto }}" alt="Foto actual del DT {{ $equipo->dt_nombre }}" class="h-16 w-16 rounded-full bg-gray-100 object-cover">
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="quitar_dt_foto" value="1" class="h-5 w-5">
+                Quitar la foto
+            </label>
+        </div>
+        <p class="mt-1 text-xs text-gray-600">Para cambiarla, elige otra imagen.</p>
+    @endif
+    <input id="dt_foto" name="dt_foto" type="file" accept="image/jpeg,image/png,image/webp"
+           class="mt-1 w-full rounded-lg border border-gray-300 bg-white p-3 text-sm">
+    <p class="mt-1 text-xs text-gray-600">JPG, PNG o WEBP, máximo 2 MB.</p>
+    @error('dt_foto') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
 <div>

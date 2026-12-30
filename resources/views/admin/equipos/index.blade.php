@@ -6,6 +6,7 @@
 <div>
     <a href="{{ route('admin.campeonatos.show', $campeonato) }}" class="text-sm text-green-800 underline">&larr; {{ $campeonato->nombre }}</a>
 </div>
+
 @include('admin.partials.pestanas', ['grupo' => 'equipos'])
 
 <div class="flex items-center justify-between gap-3">
@@ -21,18 +22,27 @@
 @endif
 
 @forelse ($equipos as $equipo)
-        <article class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between gap-3">
-        <div>
-            <h2 class="font-bold text-lg">{{ $equipo->nombre }}</h2>
-            <p class="text-sm text-gray-600">DT: {{ $equipo->dt_nombre }} ({{ $equipo->dt_edad }} años)</p>
-            <p class="text-sm">
-                Inscripción ${{ number_format($equipo->valor_inscripcion, 2) }} ·
-                <strong>{{ $equipo->inscripcion_pagada ? 'Pagó' : 'Debe' }}</strong>
-            </p>
+        <article class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+            @if ($equipo->url_escudo)
+                <img src="{{ $equipo->url_escudo }}" alt="Escudo de {{ $equipo->nombre }}" class="h-14 w-14 shrink-0 rounded-full bg-gray-100 object-cover">
+            @else
+                <div aria-hidden="true" class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gray-200 font-bold text-gray-700">{{ $equipo->iniciales }}</div>
+            @endif
+
+            <div class="min-w-0">
+                <h2 class="font-bold text-lg">{{ $equipo->nombre }}</h2>
+                <p class="text-sm text-gray-600"> <strong>DT: </strong> {{ $equipo->dt_nombre }}</p>
+                <p class="text-sm">
+                    Inscripción ${{ number_format($equipo->valor_inscripcion, 2) }} ·
+                    <strong>{{ $equipo->inscripcion_pagada ? 'Pagó' : 'Debe' }}</strong>
+                </p>
+            </div>
         </div>
-        <div class="flex flex-col gap-2">
-            <a href="{{ route('admin.jugadores.index', $equipo) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold text-center">Jugadores ({{ $equipo->jugadores_count }})</a>
-            <a href="{{ route('admin.equipos.edit', $equipo) }}" class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold text-center">Editar</a>
+
+        <div class="flex shrink-0 gap-2">
+            <a href="{{ route('admin.jugadores.index', $equipo) }}" class="flex-1 sm:flex-none whitespace-nowrap rounded-lg bg-green-800 px-4 py-3 text-center font-semibold text-white">Jugadores ({{ $equipo->jugadores_count }})</a>
+            <a href="{{ route('admin.equipos.edit', $equipo) }}" class="flex-1 sm:flex-none whitespace-nowrap rounded-lg border border-green-800 px-4 py-3 text-center font-semibold text-green-800">Editar</a>
         </div>
     </article>
 @empty
