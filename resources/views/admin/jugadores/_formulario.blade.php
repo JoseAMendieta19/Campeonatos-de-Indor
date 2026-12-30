@@ -18,7 +18,7 @@
 </div>
 
 <div class="grid grid-cols-2 gap-3">
-        <div>
+    <div>
         <label for="fecha_nacimiento" class="block text-sm font-medium">Fecha de nacimiento</label>
         <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" required
                max="{{ now()->subYears(14)->format('Y-m-d') }}"
@@ -39,6 +39,25 @@
         </select>
         @error('categoria') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
+    <div class="grid grid-cols-2 gap-3">
+    <div>
+        <label for="posicion" class="block text-sm font-medium">Posición</label>
+        <select id="posicion" name="posicion" required class="mt-1 w-full rounded-lg border border-gray-300 p-3 bg-white">
+            <option value="">Elige...</option>
+            @foreach (\App\Models\Jugador::POSICIONES as $clave => $nombre)
+                <option value="{{ $clave }}" @selected(old('posicion', $jugador->posicion) === $clave)>{{ $clave }} · {{ $nombre }}</option>
+            @endforeach
+        </select>
+        @error('posicion') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+    </div>
+    <div>
+        <label for="numero_camiseta" class="block text-sm font-medium">N.º de camiseta</label>
+        <input id="numero_camiseta" name="numero_camiseta" type="number" min="0" max="99" step="1" inputmode="numeric" required
+               value="{{ old('numero_camiseta', $jugador->numero_camiseta) }}"
+               class="mt-1 w-full rounded-lg border border-gray-300 p-3">
+        @error('numero_camiseta') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+    </div>
+</div>
 </div>
 
 <div>

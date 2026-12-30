@@ -16,9 +16,16 @@ class Jugador extends Model
         'bueno' => 'Bueno',
     ];
 
+    public const POSICIONES = [
+        'ARQ' => 'Arquero',
+        'DEF' => 'Defensa',
+        'MED' => 'Mediocampista',
+        'DEL' => 'Delantero',
+    ];
+
     protected $table = 'jugadores';
 
-    protected $fillable = ['nombres', 'apellidos', 'fecha_nacimiento', 'categoria', 'foto'];
+    protected $fillable = ['nombres', 'apellidos', 'fecha_nacimiento', 'categoria', 'posicion', 'numero_camiseta', 'foto'];
 
     protected function casts(): array
     {
@@ -65,6 +72,11 @@ class Jugador extends Model
     protected function categoriaNombre(): Attribute
     {
         return Attribute::get(fn () => self::CATEGORIAS[$this->categoria] ?? $this->categoria);
+    }
+
+    protected function posicionNombre(): Attribute
+    {
+        return Attribute::get(fn () => self::POSICIONES[$this->posicion] ?? null);
     }
 
     protected function urlFoto(): Attribute
