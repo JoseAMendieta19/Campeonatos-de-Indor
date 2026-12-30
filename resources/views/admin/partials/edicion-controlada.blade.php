@@ -80,7 +80,7 @@
         });
 
         btnCancelar.addEventListener('click', function (e) {
-            if (form.dataset.modo !== 'edicion') { return; }
+            if (form.dataset.modo !== 'edicion' || form.dataset.nuevo === '1') { return; }
             e.preventDefault();
             if (guardando) { return; }
             escribir(copia);
@@ -114,9 +114,14 @@
                     if (x.respuesta.ok) {
                         if (x.datos.valores) { escribir(x.datos.valores); }
                         copia = leer();
-                        document.querySelectorAll('[data-actualizar="nombre"]').forEach(function (el) {
-                            el.textContent = x.datos.nombre;
+                        var textos = x.datos.actualizar || {};
+                        if (x.datos.nombre !== undefined) { textos.nombre = x.datos.nombre; }
+                        Object.keys(textos).forEach(function (clave) {
+                            document.querySelectorAll('[data-actualizar="' + clave + '"]').forEach(function (el) {
+                                el.textContent = textos[clave];
+                            });
                         });
+                        form.dataset.nuevo = '0';
                         bloquear();
                         avisar(x.datos.mensaje || 'Cambios guardados.', false);
                     } else if (x.respuesta.status === 422) {
@@ -144,6 +149,13 @@
                     btnGuardar.disabled = false;
                     btnGuardar.textContent = textoGuardar;
                 });
+        });
+        // Botones que rellenan los campos (por ejemplo "Usar la recomendación"): abren la edición si hacía falta.
+        document.querySelectorAll('[data-rellenar]').forEach(function (boton) {
+            boton.addEventListener('click', function () {
+                if (form.dataset.modo !== 'edicion') { btnEditar.click(); }
+                escribir(JSON.parse(boton.dataset.rellenar));
+            });
         });
 
         // Estado inicial que manda el servidor: bloqueado si el registro ya existe.

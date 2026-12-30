@@ -26,17 +26,18 @@
     </a>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
-    <h2 class="font-bold">Enlace para los jugadores</h2>
-    <input type="text" readonly value="{{ route('publico.campeonato', $campeonato->slug) }}"
-           aria-label="Enlace público"
-           class="w-full rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm">
-    <div class="flex gap-2">
-        <button type="button"
-                onclick="navigator.clipboard.writeText('{{ route('publico.campeonato', $campeonato->slug) }}'); this.textContent = '¡Copiado!'"
-                class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">Copiar enlace</button>
-        <a href="{{ route('publico.campeonato', $campeonato->slug) }}" target="_blank" rel="noopener"
-           class="rounded-lg border border-green-800 text-green-800 px-4 py-3 font-semibold">Ver como jugador</a>
+<div class="bg-white rounded-xl border border-gray-200 p-3 space-y-2">
+    <h2 id="titulo-enlace" class="font-bold">Enlace para los jugadores</h2>
+    <div class="flex items-center gap-2">
+        <input id="enlace-publico" type="text" readonly aria-labelledby="titulo-enlace"
+               value="{{ route('publico.campeonato', $campeonato->slug) }}"
+               onclick="this.select()"
+               class="min-w-0 flex-1 h-11 truncate rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm">
+        <button type="button" aria-label="Copiar enlace"
+                onclick="var b = this; navigator.clipboard.writeText('{{ route('publico.campeonato', $campeonato->slug) }}'); b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 2000)"
+                class="shrink-0 h-11 min-w-24 rounded-lg bg-green-800 px-3 text-sm font-semibold text-white">Copiar</button>
+        <a href="{{ route('publico.campeonato', $campeonato->slug) }}" target="_blank" rel="noopener" aria-label="Ver como jugador"
+           class="shrink-0 h-11 flex items-center rounded-lg border border-green-800 px-3 text-sm font-semibold text-green-800">Ver</a>
     </div>
 </div>
 
