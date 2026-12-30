@@ -44,7 +44,7 @@
            class="mt-1 w-full rounded-lg border border-gray-300 p-3 disabled:bg-gray-100 disabled:text-gray-700">
     <p class="mt-1 text-xs text-gray-600">
         @if ($campeonato->exists)
-            Es igual para todos los equipos. Si lo cambias, cambia para todos; los que ya pagaron siguen marcados como pagados.
+            Es igual para todos los equipos. Si lo cambias, se recalcula lo que debe cada equipo. No puede ser menor a lo que algún equipo ya pagó.
         @else
             Es igual para todos los equipos. Podrás cambiarlo después.
         @endif

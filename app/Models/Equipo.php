@@ -15,6 +15,7 @@ class Equipo extends Model
         'dt_nombre',
         'dt_fecha_nacimiento',
         'valor_inscripcion',
+        'valor_pagado',
         'inscripcion_pagada',
         'desempate',
         'escudo',
@@ -26,6 +27,7 @@ class Equipo extends Model
         return [
             'dt_fecha_nacimiento' => 'date',
             'valor_inscripcion' => 'decimal:2',
+            'valor_pagado' => 'decimal:2',
             'inscripcion_pagada' => 'boolean',
             'eliminado' => 'boolean',
         ];
@@ -67,5 +69,22 @@ class Equipo extends Model
             ->take(2)
             ->map(fn ($palabra) => Str::upper(Str::substr($palabra, 0, 1)))
             ->implode(''));
+    }
+
+    /**
+     * Lo que todavía debe de la inscripción (nunca negativo).
+     */
+    protected function debe(): Attribute
+    {
+        return Attribute::get(fn () => max(0, round((float) $this->valor_inscripcion - (float) $this->valor_pagado, 2)));
+    }
+
+    /**
+     * Deja la marca "inscripcion_pagada" de los equipos del campeonato de acuerdo con lo que pagaron.
+     */
+    public static function sincronizarPagadas(Campeonato $campeonato): void
+    {
+        $campeonato->equipos()->whereColumn('valor_pagado', '>=', 'valor_inscripcion')->update(['inscripcion_pagada' => true]);
+        $campeonato->equipos()->whereColumn('valor_pagado', '<', 'valor_inscripcion')->update(['inscripcion_pagada' => false]);
     }
 }

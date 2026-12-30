@@ -16,6 +16,8 @@ use App\Models\Partido;
 use App\Models\Tarjeta;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Equipo;
+use Illuminate\Validation\ValidationException;
 
 class CampeonatoController extends Controller
 {
@@ -69,6 +71,7 @@ class CampeonatoController extends Controller
         $campeonato->update($this->validar($request, $campeonato));
         // La inscripción es igual para todos: si cambió, cambia en todos los equipos (la marca de "pagó" no se toca).
         $campeonato->equipos()->update(['valor_inscripcion' => $campeonato->valor_inscripcion]);
+        Equipo::sincronizarPagadas($campeonato);
 
         // El patrón de edición controlada pide JSON: así la pantalla se queda donde está y se actualiza sola.
         if ($request->expectsJson()) {
@@ -125,9 +128,9 @@ class CampeonatoController extends Controller
         return redirect()->route('admin.campeonatos.index')->with('ok', "Campeonato «{$nombre}» eliminado.");
     }
 
-    private function validar(Request $request, ?Campeonato $campeonato = null): array
+        private function validar(Request $request, ?Campeonato $campeonato = null): array
     {
-        return $request->validate([
+        $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:100', Rule::unique('campeonatos', 'nombre')->ignore($campeonato)],
             'precio_amarilla' => ['required', 'numeric', 'min:0', 'max:100'],
             'precio_roja' => ['required', 'numeric', 'min:0', 'max:100'],
@@ -145,6 +148,19 @@ class CampeonatoController extends Controller
             'valor_inscripcion.min' => 'El valor de la inscripción no puede ser negativo.',
             'valor_inscripcion.max' => 'El valor de la inscripción es demasiado alto.',
         ]);
+
+        // No se puede bajar la inscripción por debajo de lo que un equipo ya pagó.
+        if ($campeonato) {
+            $maxPagado = (float) $campeonato->equipos()->max('valor_pagado');
+
+            if ((float) $datos['valor_inscripcion'] < $maxPagado) {
+                throw ValidationException::withMessages([
+                    'valor_inscripcion' => 'No puede ser menor a $'.number_format($maxPagado, 2).': hay un equipo que ya pagó ese monto.',
+                ]);
+            }
+        }
+
+        return $datos;
     }
 
     private function slugUnico(string $nombre): string

@@ -33,9 +33,17 @@
             <div class="min-w-0">
                 <h2 class="font-bold text-lg">{{ $equipo->nombre }}</h2>
                 <p class="text-sm text-gray-600"> <strong>DT: </strong> {{ $equipo->dt_nombre }}</p>
-                <p class="text-sm">
+                                <p class="text-sm">
                     Inscripción ${{ number_format($equipo->valor_inscripcion, 2) }} ·
-                    <strong>{{ $equipo->inscripcion_pagada ? 'Pagó' : 'Debe' }}</strong>
+                    @if ((float) $equipo->valor_inscripcion <= 0)
+                        Sin costo
+                    @elseif ($equipo->debe <= 0)
+                        <strong>Pagó</strong>
+                    @elseif ((float) $equipo->valor_pagado > 0)
+                        Pagó ${{ number_format($equipo->valor_pagado, 2) }} · <strong>Debe ${{ number_format($equipo->debe, 2) }}</strong>
+                    @else
+                        <strong>Debe ${{ number_format($equipo->debe, 2) }}</strong>
+                    @endif
                 </p>
             </div>
         </div>

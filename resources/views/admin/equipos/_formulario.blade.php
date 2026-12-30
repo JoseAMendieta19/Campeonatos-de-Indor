@@ -9,7 +9,7 @@
 </div>
 
 <div>
-    <label for="escudo" class="block text-sm font-medium">Escudo del equipo</label>
+    <label for="escudo" class="block text-sm font-medium">Escudo del equipo (opcional)</label>
     @if ($equipo->url_escudo)
         <div class="mt-1 flex items-center gap-3">
             <img src="{{ $equipo->url_escudo }}" alt="Escudo actual de {{ $equipo->nombre }}" class="h-16 w-16 rounded-full bg-gray-100 object-cover">
@@ -47,7 +47,7 @@
 </div>
 
 <div>
-    <label for="dt_foto" class="block text-sm font-medium">Foto del DT</label>
+    <label for="dt_foto" class="block text-sm font-medium">Foto del DT (opcional)</label>
     @if ($equipo->url_dt_foto)
         <div class="mt-1 flex items-center gap-3">
             <img src="{{ $equipo->url_dt_foto }}" alt="Foto actual del DT {{ $equipo->dt_nombre }}" class="h-16 w-16 rounded-full bg-gray-100 object-cover">
@@ -64,12 +64,23 @@
     @error('dt_foto') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
-<div>
-    <p class="block text-sm font-medium">Valor de la inscripción</p>
+<div id="bloque-pago" data-costo="{{ number_format((float) $campeonato->valor_inscripcion, 2, '.', '') }}">
+    <p class="block text-sm font-medium">Inscripción</p>
     <p class="mt-1 rounded-lg bg-gray-100 p-3 text-gray-700">
-        ${{ number_format($campeonato->valor_inscripcion, 2) }}
+        Cuesta ${{ number_format($campeonato->valor_inscripcion, 2) }}
         <span class="block text-xs">Igual para todos los equipos. Se cambia en la edición del campeonato.</span>
     </p>
+
+    <label for="valor_pagado" class="mt-3 block text-sm font-medium">Cuánto pagó el equipo ($)</label>
+    <div class="mt-1 flex gap-2">
+        <input id="valor_pagado" name="valor_pagado" type="number" step="0.01" min="0"
+               max="{{ number_format((float) $campeonato->valor_inscripcion, 2, '.', '') }}" inputmode="decimal"
+               value="{{ old('valor_pagado', $equipo->valor_pagado ?? 0) }}"
+               class="w-full rounded-lg border border-gray-300 p-3">
+        <button type="button" id="pagar-completo" class="shrink-0 whitespace-nowrap rounded-lg border border-green-800 px-4 py-3 text-sm font-semibold text-green-800">Pagó todo</button>
+    </div>
+    <p id="estado-pago" aria-live="polite" class="mt-1 text-sm font-semibold"></p>
+    @error('valor_pagado') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
 <div>
@@ -81,13 +92,64 @@
     @error('desempate') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
 </div>
 
-<label class="flex items-center gap-3 text-sm font-medium">
-    <input type="checkbox" name="inscripcion_pagada" value="1" class="h-5 w-5"
-           @checked(old('inscripcion_pagada', $equipo->inscripcion_pagada))>
-    La inscripción ya está pagada
-</label>
-
 <div class="flex gap-3">
     <button type="submit" class="rounded-lg bg-green-800 text-white px-5 py-3 font-semibold">Guardar</button>
     <a href="{{ route('admin.equipos.index', $campeonato) }}" class="rounded-lg border border-gray-400 px-5 py-3 font-semibold">Cancelar</a>
 </div>
+
+<script>
+(function () {
+    var bloque = document.getElementById('bloque-pago');
+    var campo = document.getElementById('valor_pagado');
+    var estado = document.getElementById('estado-pago');
+    var boton = document.getElementById('pagar-completo');
+    var costo = Math.round(parseFloat(bloque.dataset.costo) * 100);
+
+    function dinero(centavos) {
+        return '$' + (centavos / 100).toFixed(2);
+    }
+
+    function actualizar() {
+        var texto = campo.value.trim();
+        var pagado = texto === '' ? 0 : Math.round(parseFloat(texto) * 100);
+
+        if (isNaN(pagado) || pagado < 0) {
+            campo.setCustomValidity('Escribe un valor válido.');
+            campo.setAttribute('aria-invalid', 'true');
+            estado.textContent = 'Escribe un valor válido.';
+            return;
+        }
+
+        if (pagado > costo) {
+            var mensaje = 'No puede pagar más de lo que cuesta la inscripción (' + dinero(costo) + ').';
+            campo.setCustomValidity(mensaje);
+            campo.setAttribute('aria-invalid', 'true');
+            estado.textContent = mensaje;
+            return;
+        }
+
+        campo.setCustomValidity('');
+        campo.removeAttribute('aria-invalid');
+
+        if (costo === 0) {
+            estado.textContent = 'La inscripción no tiene costo.';
+        } else if (pagado === costo) {
+            estado.textContent = 'Pagó la inscripción completa.';
+        } else if (pagado === 0) {
+            estado.textContent = 'Todavía no pagó. Debe ' + dinero(costo) + '.';
+        } else {
+            estado.textContent = 'Pagó ' + dinero(pagado) + ' y debe ' + dinero(costo - pagado) + '.';
+        }
+    }
+
+    campo.addEventListener('input', actualizar);
+
+    boton.addEventListener('click', function () {
+        campo.value = (costo / 100).toFixed(2);
+        actualizar();
+        campo.focus();
+    });
+
+    actualizar();
+})();
+</script>
