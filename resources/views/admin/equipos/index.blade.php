@@ -9,10 +9,17 @@
 
 @include('admin.partials.pestanas', ['grupo' => 'equipos'])
 
-<div class="flex items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold">Equipos ({{ $equipos->count() }})</h1>
-    <a href="{{ route('admin.equipos.create', $campeonato) }}" class="rounded-lg bg-orange-700 text-white px-4 py-3 font-semibold">Inscribir equipo</a>
-</div>
+@if (session('error'))
+    <p class="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800" role="alert">{{ session('error') }}</p>
+@endif
+
+@if ($campeonato->estado === 'primera_fase')
+    <a href="{{ route('admin.equipos.create', $campeonato) }}" class="block rounded-lg bg-green-800 px-5 py-3 text-center font-semibold text-white sm:inline-block">Inscribir equipo</a>
+@else
+    <p class="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">
+        La primera fase ya se cerró: no se pueden inscribir más equipos.
+    </p>
+@endif
 
 @if ($equipos->isNotEmpty())
     <div class="bg-white rounded-xl border border-gray-200 p-4">
@@ -22,7 +29,7 @@
 @endif
 
 @forelse ($equipos as $equipo)
-        <article class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <article class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-3 min-w-0">
             @if ($equipo->url_escudo)
                 <img src="{{ $equipo->url_escudo }}" alt="Escudo de {{ $equipo->nombre }}" class="h-14 w-14 shrink-0 rounded-full bg-gray-100 object-cover">
@@ -32,8 +39,8 @@
 
             <div class="min-w-0">
                 <h2 class="font-bold text-lg">{{ $equipo->nombre }}</h2>
-                <p class="text-sm text-gray-600"> <strong>DT: </strong> {{ $equipo->dt_nombre }}</p>
-                                <p class="text-sm">
+                <p class="text-sm text-gray-600"><strong>DT:</strong> {{ $equipo->dt_nombre }}</p>
+                <p class="text-sm">
                     Inscripción ${{ number_format($equipo->valor_inscripcion, 2) }} ·
                     @if ((float) $equipo->valor_inscripcion <= 0)
                         Sin costo
@@ -55,7 +62,11 @@
     </article>
 @empty
     <div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-600">
-        Aún no hay equipos. Pulsa "Inscribir equipo" para agregar el primero.
+        @if ($campeonato->estado === 'primera_fase')
+            Aún no hay equipos. Pulsa "Inscribir equipo" para agregar el primero.
+        @else
+            Este campeonato no tiene equipos inscritos.
+        @endif
     </div>
 @endforelse
 @endsection

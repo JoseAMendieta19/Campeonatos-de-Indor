@@ -8,6 +8,7 @@ use App\Models\Equipo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class EquipoController extends Controller
 {
@@ -21,6 +22,10 @@ class EquipoController extends Controller
 
     public function create(Campeonato $campeonato)
     {
+        if ($bloqueo = $this->bloqueoInscripcion($campeonato)) {
+            return $bloqueo;
+        }
+
         $equipo = new Equipo();
 
         return view('admin.equipos.crear', compact('campeonato', 'equipo'));
@@ -28,6 +33,10 @@ class EquipoController extends Controller
 
     public function store(Request $request, Campeonato $campeonato)
     {
+        if ($bloqueo = $this->bloqueoInscripcion($campeonato)) {
+            return $bloqueo;
+        }
+
         $datos = $this->validar($request, $campeonato);
         $datos['valor_inscripcion'] = $campeonato->valor_inscripcion;
         $datos = $this->aplicarPago($datos, $campeonato);
@@ -61,6 +70,52 @@ class EquipoController extends Controller
         }
 
         return redirect()->route('admin.equipos.index', $equipo->campeonato)->with('ok', 'Cambios guardados.');
+    }
+
+
+        public function destroy(Equipo $equipo)
+    {
+        $campeonato = $equipo->campeonato;
+        $volver = redirect()->route('admin.equipos.index', $campeonato);
+
+        if ($campeonato->estado !== 'primera_fase') {
+            return $volver->with('error', 'La primera fase ya se cerró: no se pueden eliminar equipos.');
+        }
+
+        if ($campeonato->fases()->exists()) {
+            return $volver->with('error', 'El calendario ya está armado y este equipo tiene partidos. Primero elimina el calendario y luego podrás eliminar el equipo.');
+        }
+
+        // Se guardan las rutas de los archivos antes de borrar los registros.
+        $archivos = $equipo->jugadores->pluck('foto')
+            ->push($equipo->escudo)
+            ->push($equipo->dt_foto)
+            ->filter()
+            ->all();
+
+        DB::transaction(function () use ($equipo) {
+            $equipo->jugadores()->delete();
+            $equipo->delete();
+        });
+
+        if ($archivos) {
+            Storage::disk('public')->delete($archivos);
+        }
+
+        return $volver->with('ok', 'Equipo eliminado.');
+    }
+
+    /**
+     * Si ya no se puede inscribir (primera fase cerrada), devuelve la redirección con el aviso.
+     */
+    private function bloqueoInscripcion(Campeonato $campeonato)
+    {
+        if ($campeonato->estado !== 'primera_fase') {
+            return redirect()->route('admin.equipos.index', $campeonato)
+                ->with('error', 'La primera fase ya se cerró: no se pueden inscribir más equipos.');
+        }
+
+        return null;
     }
 
     /**

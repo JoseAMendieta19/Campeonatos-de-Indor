@@ -100,7 +100,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::delete('partidos/{partido}/resultado', [ResultadoController::class, 'destroy'])->name('admin.resultados.destroy');
 
     Route::resource('campeonatos.equipos', EquipoController::class)
-        ->except(['show', 'destroy'])
+        ->except(['show'])
         ->shallow()
         ->names('admin.equipos');
 
