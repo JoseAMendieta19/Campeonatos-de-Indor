@@ -69,7 +69,7 @@ class CampeonatoPublicoController extends Controller
 
     public function goleadores(Campeonato $campeonato)
     {
-        $goleadores = Estadisticas::goleadores($campeonato);
+        $goleadores = Estadisticas::goleadores($campeonato, 10);
 
         return view('publico.goleadores', compact('campeonato', 'goleadores'));
     }
