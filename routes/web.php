@@ -82,6 +82,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::post('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'store'])->name('admin.no-presentacion.store');
     Route::delete('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'destroy'])->name('admin.no-presentacion.destroy');
+    Route::put('partidos/{partido}/no-presentacion', [NoPresentacionController::class, 'update'])->name('admin.no-presentacion.update');
 
     Route::get('campeonatos/{campeonato}/cupos', [CupoController::class, 'edit'])->name('admin.cupos.edit');
     Route::put('campeonatos/{campeonato}/cupos', [CupoController::class, 'update'])->name('admin.cupos.update');

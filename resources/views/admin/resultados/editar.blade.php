@@ -113,39 +113,161 @@
     </div>
 
     @if ($partido->estado === 'no_presentacion')
-        @php
-            $ausente = $partido->equipo_ausente_id === $partido->local_id ? $partido->local : $partido->visitante;
-        @endphp
-        <div class="space-y-3 rounded-2xl border border-red-200 bg-red-50/80 p-4">
-            <p class="font-bold text-red-900">No se presentó: {{ $ausente->nombre }}</p>
-            <p class="text-sm text-red-800">Partido 3-0 para el rival. {{ $ausente->nombre }} lleva {{ $ausente->no_presentaciones }} {{ $ausente->no_presentaciones === 1 ? 'ausencia' : 'ausencias' }}.</p>
-            @if ($ausente->eliminado)
-                <p class="text-sm font-semibold text-red-900">Este equipo está ELIMINADO del campeonato.</p>
-            @else
-                <form method="POST" action="{{ route('admin.no-presentacion.destroy', $partido) }}"
-                      onsubmit="return confirm('¿Deshacer la no presentación de {{ $ausente->nombre }}?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">Deshacer no presentación</button>
-                </form>
-            @endif
-        </div>
-    @elseif ($partido->goles_local === null && ! $partido->llave_id)
-        <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-            <p class="text-sm font-semibold text-slate-800">¿Alguno no se presentó?</p>
-            <div class="flex flex-wrap gap-2.5">
-                @foreach ([$partido->local, $partido->visitante] as $equipoAusente)
-                    <form method="POST" action="{{ route('admin.no-presentacion.store', $partido) }}"
-                          onsubmit="return confirm('{{ $equipoAusente->no_presentaciones >= 1 ? 'ATENCIÓN: es la 2.ª ausencia de '.$equipoAusente->nombre.'. Quedará ELIMINADO y todos sus partidos pasarán a 3-0 en contra. ¿Continuar?' : 'Marcar que '.$equipoAusente->nombre.' no se presentó. El partido quedará 3-0 para el rival. ¿Continuar?' }}')">
-                        @csrf
-                        <input type="hidden" name="equipo_ausente_id" value="{{ $equipoAusente->id }}">
-                        <button type="submit" class="rounded-xl border border-red-200 bg-red-50/40 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">No se presentó {{ $equipoAusente->nombre }}</button>
-                    </form>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    @php
+        $ausente = $partido->equipo_ausente_id === $partido->local_id ? $partido->local : $partido->visitante;
+        $presente = $partido->equipo_ausente_id === $partido->local_id ? $partido->visitante : $partido->local;
+        $bloquePresente = collect($bloques)->first(fn ($b) => $b['equipo']->id === $presente->id);
+        $jugadoresPresente = $bloquePresente ? $bloquePresente['jugadores'] : collect();
+        $idGoleador = $golesPorJugador->keys()->first();
+        $goleador = $idGoleador ? $jugadoresPresente->firstWhere('id', $idGoleador) : null;
+        $sePuedeReasignar = $golesPorJugador->isEmpty() || ($golesPorJugador->count() === 1 && $golesPorJugador->first() === 3);
+    @endphp
 
+    <div class="rounded-lg border border-red-700 bg-red-100 p-4 space-y-3">
+        <p class="font-bold text-red-800">No se presentó: {{ $ausente->nombre }}</p>
+        <p class="text-sm">Partido 3-0 para el rival. {{ $ausente->nombre }} lleva {{ $ausente->no_presentaciones }} {{ $ausente->no_presentaciones === 1 ? 'ausencia' : 'ausencias' }}.</p>
+
+        @if ($goleador)
+            <p class="text-sm">Los 3 goles se asignaron a <strong>{{ $goleador->nombre_completo }}</strong> ({{ $presente->nombre }}).</p>
+        @elseif ($jugadoresPresente->isNotEmpty())
+            <p class="text-sm font-semibold">Sin jugador asignado: elige quién se lleva los 3 goles.</p>
+        @else
+            <p class="text-sm">{{ $presente->nombre }} no tiene jugadores inscritos, así que no hay goleador.</p>
+        @endif
+
+        @if ($sePuedeReasignar && $jugadoresPresente->isNotEmpty())
+            <form method="POST" action="{{ route('admin.no-presentacion.update', $partido) }}" class="flex flex-wrap items-end gap-2">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="volver" value="{{ $origen }}">
+                <input type="hidden" name="seccion" value="{{ request('seccion') }}">
+
+                <label class="text-sm">
+                    <span class="block font-medium">{{ $goleador ? 'Cambiar goleador' : 'Jugador que se lleva los 3 goles' }}</span>
+                    <select name="jugador_id" required class="mt-1 h-11 rounded-lg border border-gray-300 bg-white px-2">
+                        <option value="">Elegir jugador</option>
+                        @foreach ($jugadoresPresente as $jugadorOpcion)
+                            <option value="{{ $jugadorOpcion->id }}" @selected((int) old('jugador_id', $idGoleador) === $jugadorOpcion->id)>
+                                {{ $jugadorOpcion->numero_camiseta !== null ? '#'.$jugadorOpcion->numero_camiseta.' ' : '' }}{{ $jugadorOpcion->nombre_completo }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+                <button type="submit" class="h-11 rounded-lg bg-green-800 px-4 font-semibold text-white">Guardar goleador</button>
+            </form>
+        @endif
+
+        @if ($ausente->eliminado)
+            <p class="text-sm font-semibold">Este equipo está ELIMINADO del campeonato.</p>
+        @else
+            <form method="POST" action="{{ route('admin.no-presentacion.destroy', $partido) }}"
+                  onsubmit="return confirm('¿Deshacer la no presentación de {{ $ausente->nombre }}? También se quitan los 3 goles asignados.')">
+                @csrf
+                @method('DELETE')
+                <input type="hidden" name="volver" value="{{ $origen }}">
+                <input type="hidden" name="seccion" value="{{ request('seccion') }}">
+                <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-4 py-3 font-semibold">Deshacer no presentación</button>
+            </form>
+        @endif
+    </div>
+
+@elseif ($partido->goles_local === null && ! $partido->llave_id)
+    <details class="rounded-xl border border-gray-300 bg-white" {{ $errors->has('equipo_ausente_id') || $errors->has('jugador_id') ? 'open' : '' }}>
+        <summary class="cursor-pointer p-4 font-bold">¿Alguno no se presentó?</summary>
+
+        <form id="form-no-presentacion" method="POST" action="{{ route('admin.no-presentacion.store', $partido) }}"
+              class="space-y-4 border-t border-gray-100 p-4">
+            @csrf
+            <input type="hidden" name="volver" value="{{ $origen }}">
+            <input type="hidden" name="seccion" value="{{ request('seccion') }}">
+
+            <fieldset class="space-y-2">
+                <legend class="text-sm font-medium">¿Qué equipo no se presentó?</legend>
+
+                @foreach ([$partido->local, $partido->visitante] as $k => $equipoAusente)
+                    <label class="flex items-center gap-3 rounded-lg border border-gray-300 p-3">
+                        <input type="radio" name="equipo_ausente_id" value="{{ $equipoAusente->id }}" required
+                               data-lado="{{ $k }}"
+                               data-aviso="{{ $equipoAusente->no_presentaciones >= 1 ? 'ATENCIÓN: es la 2.ª ausencia de '.$equipoAusente->nombre.'. Quedará ELIMINADO y todos sus partidos pasarán a 3-0 en contra. ¿Continuar?' : 'Marcar que '.$equipoAusente->nombre.' no se presentó. El partido quedará 3-0 para el rival. ¿Continuar?' }}"
+                               @checked((int) old('equipo_ausente_id') === $equipoAusente->id)
+                               class="h-5 w-5">
+                        <span>{{ $equipoAusente->nombre }}</span>
+                    </label>
+                @endforeach
+            </fieldset>
+
+            @foreach ([0, 1] as $k)
+                @php
+                    $bloquePresente = $bloques[$k === 0 ? 1 : 0];
+                    $candidatos = $bloquePresente['jugadores'];
+                @endphp
+
+                <div data-goleadores="{{ $k }}" hidden class="space-y-1">
+                    @if ($candidatos->isNotEmpty())
+                        <label for="goleador-{{ $k }}" class="block text-sm font-medium">
+                            Jugador de {{ $bloquePresente['equipo']->nombre }} que se lleva los 3 goles
+                        </label>
+                        <select id="goleador-{{ $k }}" name="jugador_id" disabled
+                                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-2">
+                            <option value="">Elegir jugador</option>
+                            @foreach ($candidatos as $candidato)
+                                <option value="{{ $candidato->id }}" @selected((int) old('jugador_id') === $candidato->id)>
+                                    {{ $candidato->numero_camiseta !== null ? '#'.$candidato->numero_camiseta.' ' : '' }}{{ $candidato->nombre_completo }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @else
+                        <p class="text-sm text-gray-600">{{ $bloquePresente['equipo']->nombre }} no tiene jugadores inscritos: el partido quedará 3-0 sin goleador.</p>
+                    @endif
+                </div>
+            @endforeach
+
+            <button type="submit" class="rounded-lg border border-red-700 px-4 py-3 font-semibold text-red-700">Marcar no presentación</button>
+        </form>
+
+        <script>
+        (function () {
+            var form = document.getElementById('form-no-presentacion');
+            if (!form) { return; }
+
+            var radios = Array.prototype.slice.call(form.querySelectorAll('input[name=equipo_ausente_id]'));
+            var bloques = Array.prototype.slice.call(form.querySelectorAll('[data-goleadores]'));
+
+            function elegido() {
+                return radios.filter(function (r) { return r.checked; })[0];
+            }
+
+            function mostrar() {
+                var radio = elegido();
+
+                bloques.forEach(function (bloque) {
+                    var activo = !!radio && bloque.dataset.goleadores === radio.dataset.lado;
+                    var select = bloque.querySelector('select');
+
+                    bloque.hidden = !activo;
+
+                    if (select) {
+                        select.disabled = !activo;
+                        select.required = activo;
+                    }
+                });
+            }
+
+            radios.forEach(function (radio) { radio.addEventListener('change', mostrar); });
+
+            form.addEventListener('submit', function (e) {
+                var radio = elegido();
+
+                if (radio && !confirm(radio.dataset.aviso)) {
+                    e.preventDefault();
+                }
+            });
+
+            mostrar();
+        })();
+        </script>
+    </details>
+@endif
     @if ($llave)
         @include('admin.resultados._llave')
     @endif

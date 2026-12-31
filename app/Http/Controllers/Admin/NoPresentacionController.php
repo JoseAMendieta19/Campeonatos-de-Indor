@@ -7,6 +7,7 @@ use App\Models\Equipo;
 use App\Models\Partido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class NoPresentacionController extends Controller
 {
@@ -33,10 +34,13 @@ class NoPresentacionController extends Controller
         }
 
         $ausente = Equipo::findOrFail($request->input('equipo_ausente_id'));
+        $presente = $partido->local_id === $ausente->id ? $partido->visitante : $partido->local;
+        $jugadorId = $this->goleadorValido($request, $presente);
         $eliminado = false;
 
-        DB::transaction(function () use ($partido, $ausente, &$eliminado) {
+        DB::transaction(function () use ($partido, $ausente, $jugadorId, &$eliminado) {
             $this->dejarComoNoPresentacion($partido, $ausente);
+            $this->asignarGoles($partido, $jugadorId);
 
             $ausente->increment('no_presentaciones');
             $ausente->refresh();
@@ -52,10 +56,44 @@ class NoPresentacionController extends Controller
             $mensaje .= ' Era su segunda ausencia: el equipo quedó ELIMINADO y todos sus partidos pasaron a 3-0 en contra.';
         }
 
-        return $this->volver($partido)->with('ok', $mensaje);
+        return $this->volver($partido, $request)->with('ok', $mensaje);
     }
 
-    public function destroy(Partido $partido)
+    /**
+     * Cambia (o asigna por primera vez) el jugador que se lleva los 3 goles.
+     */
+    public function update(Request $request, Partido $partido)
+    {
+        $fase = $partido->fecha->fase;
+        if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
+            return back()->with('error', 'La primera fase está cerrada. Para cambiar resultados, reábrela en "Cerrar primera fase".');
+        }
+
+        if ($partido->estado !== 'no_presentacion' || ! $partido->equipo_ausente_id) {
+            return back()->with('error', 'Este partido no tiene una no presentación.');
+        }
+
+        // Si el partido conserva goles reales de varios jugadores, no se pisan.
+        $goles = $partido->goles()->get();
+        $sePuedeReasignar = $goles->isEmpty() || ($goles->count() === 3 && $goles->pluck('jugador_id')->unique()->count() === 1);
+
+        if (! $sePuedeReasignar) {
+            return back()->with('error', 'Este partido conserva los goles reales de sus jugadores: no se pueden reasignar.');
+        }
+
+        $presente = $partido->equipo_ausente_id === $partido->local_id ? $partido->visitante : $partido->local;
+        $jugadorId = $this->goleadorValido($request, $presente);
+
+        if ($jugadorId === null) {
+            return back()->with('error', $presente->nombre.' no tiene jugadores inscritos: no hay a quién asignar los goles.');
+        }
+
+        DB::transaction(fn () => $this->asignarGoles($partido, $jugadorId));
+
+        return $this->volver($partido, $request)->with('ok', 'Goleador guardado: los 3 goles quedaron asignados.');
+    }
+
+    public function destroy(Request $request, Partido $partido)
     {
         $fase = $partido->fecha->fase;
         if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
@@ -72,6 +110,8 @@ class NoPresentacionController extends Controller
         }
 
         DB::transaction(function () use ($partido, $ausente) {
+            $partido->goles()->delete();
+
             $partido->update([
                 'goles_local' => null,
                 'goles_visitante' => null,
@@ -84,7 +124,42 @@ class NoPresentacionController extends Controller
             }
         });
 
-        return $this->volver($partido)->with('ok', 'No presentación deshecha: el partido vuelve a estar pendiente.');
+        return $this->volver($partido, $request)->with('ok', 'No presentación deshecha: el partido vuelve a estar pendiente.');
+    }
+
+    /**
+     * Si el equipo que sí vino tiene jugadores, hay que elegir uno de ellos. Si no tiene, no se asigna goleador.
+     */
+    private function goleadorValido(Request $request, Equipo $presente): ?int
+    {
+        if (! $presente->jugadores()->exists()) {
+            return null;
+        }
+
+        $datos = $request->validate([
+            'jugador_id' => ['required', 'integer', Rule::exists('jugadores', 'id')->where('equipo_id', $presente->id)],
+        ], [
+            'jugador_id.required' => 'Elige el jugador de '.$presente->nombre.' que se lleva los 3 goles.',
+            'jugador_id.exists' => 'Ese jugador no es de '.$presente->nombre.'.',
+        ]);
+
+        return (int) $datos['jugador_id'];
+    }
+
+    /**
+     * Deja los 3 goles del partido a nombre de un solo jugador (cuentan en la tabla de goleadores).
+     */
+    private function asignarGoles(Partido $partido, ?int $jugadorId): void
+    {
+        $partido->goles()->delete();
+
+        if (! $jugadorId) {
+            return;
+        }
+
+        for ($i = 0; $i < 3; $i++) {
+            $partido->goles()->create(['jugador_id' => $jugadorId]);
+        }
     }
 
     private function dejarComoNoPresentacion(Partido $partido, Equipo $ausente): void
@@ -121,10 +196,20 @@ class NoPresentacionController extends Controller
         }
     }
 
-    private function volver(Partido $partido)
+    private function volver(Partido $partido, Request $request)
     {
         $fecha = $partido->fecha;
+        $origen = $request->input('volver');
 
+        if ($origen === 'fecha') {
+            return redirect()->route('admin.fechas.show', $fecha);
+        }
+
+        if ($origen === 'dias') {
+            return redirect()->route('admin.dias.index', [$fecha->fase->campeonato, 'seccion' => $request->input('seccion')]);
+        }
+
+        // Sin origen conocido: como antes.
         return $partido->dia
             ? redirect()->route('admin.dias.index', $fecha->fase->campeonato)
             : redirect()->route('admin.fechas.show', $fecha);
