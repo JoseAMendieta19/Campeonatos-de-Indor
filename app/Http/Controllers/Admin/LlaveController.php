@@ -14,11 +14,11 @@ class LlaveController extends Controller
         if (Llaves::siguienteRondaArmada($llave->fase)) {
             return back()->with('error', 'La siguiente ronda ya está armada. Para cambiar los penales, rehaz primero esa ronda.');
         }
-        $campeonato = $llave->fase->campeonato;
+
         $resumen = Llaves::resumen($llave);
 
         if (! $resumen['empatado']) {
-            return back()->with('error', 'Los penales solo se registran cuando ida y vuelta ya se jugaron y el global quedó empatado.');
+            return back()->with('error', 'Los penales solo se registran cuando los partidos de la llave ya se jugaron y quedó empatada.');
         }
 
         $datos = $request->validate([
@@ -44,6 +44,24 @@ class LlaveController extends Controller
 
         $ganador = $llave->ganador_id === $llave->equipo_a_id ? $llave->equipoA : $llave->equipoB;
 
-        return back()->with('ok', 'Penales guardados: pasa '.$ganador->nombre.'.');
+        return $this->volver($request, $llave)->with('ok', 'Penales guardados: pasa '.$ganador->nombre.'.');
+    }
+
+    /**
+     * Si los penales se anotaron desde la pantalla de un resultado, vuelve al lugar de donde se entró.
+     */
+    private function volver(Request $request, Llave $llave)
+    {
+        $partido = $llave->partidos()->find($request->input('partido_id'));
+
+        if (! $partido) {
+            return back();
+        }
+
+        return match ($request->input('volver')) {
+            'fecha' => redirect()->route('admin.fechas.show', $partido->fecha),
+            'dias' => redirect()->route('admin.dias.index', [$llave->fase->campeonato, 'seccion' => $request->input('seccion')]),
+            default => back(),
+        };
     }
 }

@@ -39,7 +39,7 @@ class Llaves
     /**
      * Recalcula ganador y penales después de cambiar un resultado. Devuelve un texto para avisar al administrador.
      */
-    public static function actualizar(Llave $llave): string
+        public static function actualizar(Llave $llave): string
     {
         $llave->loadMissing('equipoA', 'equipoB');
         $r = self::resumen($llave);
@@ -53,6 +53,8 @@ class Llaves
             return '';
         }
 
+        $etiqueta = $llave->fase->ida_vuelta ? 'Global' : 'Resultado';
+
         if (! $r['empatado']) {
             $ganador = $r['a'] > $r['b'] ? $llave->equipoA : $llave->equipoB;
 
@@ -61,23 +63,22 @@ class Llaves
             $llave->penales_b = null;
             $llave->save();
 
-            return " Global {$r['a']}-{$r['b']}: pasa {$ganador->nombre}.";
+            return " {$etiqueta} {$r['a']}-{$r['b']}: pasa {$ganador->nombre}.";
         }
 
-        // Global empatado: el ganador sale de los penales, si ya se registraron.
+        // Empatado: el ganador sale de los penales, si ya se registraron.
         if ($llave->penales_a !== null && $llave->penales_b !== null && $llave->penales_a !== $llave->penales_b) {
             $llave->ganador_id = $llave->penales_a > $llave->penales_b ? $llave->equipo_a_id : $llave->equipo_b_id;
             $llave->save();
 
-            return " Global empatado {$r['a']}-{$r['b']}: los penales ya registrados definen al ganador.";
+            return " {$etiqueta} empatado {$r['a']}-{$r['b']}: los penales ya registrados definen al ganador.";
         }
 
         $llave->ganador_id = null;
         $llave->save();
 
-        return " Global empatado {$r['a']}-{$r['b']}: registra los penales en 'Sorteo del play off'.";
+        return " {$etiqueta} empatado {$r['a']}-{$r['b']}: registra los penales abajo.";
     }
-
     
     /**
      * ¿Ya existe una ronda posterior a esta? Si sí, sus resultados no deben cambiar.

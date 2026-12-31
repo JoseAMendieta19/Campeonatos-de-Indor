@@ -54,10 +54,8 @@
         </div>
     </div>
 @endif
-@if ($partido->llave_id)
-    <p class="text-sm rounded-lg border border-blue-300 bg-blue-50 p-3">
-        Partido de una llave de eliminación. Los penales de desempate no se anotan aquí: se registran en "Sorteo del play off" cuando el global queda empatado.
-    </p>
+@if ($llave)
+    @include('admin.resultados._llave')
 @endif
 
 @if ($errors->any())

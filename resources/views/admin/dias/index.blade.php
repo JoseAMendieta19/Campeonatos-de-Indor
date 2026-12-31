@@ -53,47 +53,55 @@
             : ($dia['sinPublicar'] === $total ? 'Borrador' : 'Publicado a medias: faltan '.$dia['sinPublicar']);
     @endphp
 
-    <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-lg">{{ $dia['titulo'] }}</h2>
-                <p class="text-sm font-semibold text-gray-700">{{ $estadoPublicacion }} · {{ $conResultado }} de {{ $total }} con resultado</p>
-            </div>
-            <form method="POST" action="{{ route('admin.dias.publicar', [$campeonato, $dia['valor']]) }}">
-                @csrf
-                <input type="hidden" name="seccion" value="{{ $seccion }}">
-                <button type="submit" class="whitespace-nowrap rounded-lg px-4 py-3 font-semibold {{ $dia['sinPublicar'] === 0 ? 'border border-gray-500 text-gray-800' : 'bg-orange-700 text-white' }}">
-                    {{ $dia['sinPublicar'] === 0 ? 'Ocultar día' : 'Publicar día' }}
-                </button>
-            </form>
-        </div>
+    @if ($seccion === 'terminados')
 
-        <ul class="space-y-3">
-            @foreach ($dia['partidos'] as $partido)
-                <li class="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-                    <span>
-                        <span class="text-gray-600">{{ substr($partido->hora ?? '', 0, 5) }}</span> ·
-                        {{ $partido->local->nombre }}
-                        <strong>{{ $partido->yaSeJugo() ? ($partido->goles_local ?? '-').' - '.($partido->goles_visitante ?? '-') : 'vs' }}</strong>
-                        {{ $partido->visitante->nombre }}
-                        <span class="block text-xs text-gray-600">{{ $partido->etiqueta_fecha }}</span>
+        {{-- Terminados: desplegable, cerrado al entrar --}}
+        <details class="group bg-white rounded-xl border border-gray-200">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+                <span class="flex min-w-0 items-center gap-3">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"
+                         class="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-90">
+                        <path d="M7 4l6 6-6 6V4z" />
+                    </svg>
+                    <span class="min-w-0">
+                        <span class="block text-lg font-bold">{{ $dia['titulo'] }}</span>
+                        <span class="block text-sm font-semibold text-gray-700">{{ $estadoPublicacion }} · {{ $conResultado }} de {{ $total }} con resultado</span>
                     </span>
+                </span>
 
-                    @if ($partido->yaSeJugo())
-                        <a href="{{ route('admin.resultados.edit', [$partido, 'volver' => 'dias', 'seccion' => $seccion]) }}"
-                           class="shrink-0 whitespace-nowrap rounded-lg border border-green-800 px-4 py-3 text-center font-semibold text-green-800">
-                            <span aria-hidden="true">✓</span> Resultado {{ $partido->goles_local ?? '-' }}-{{ $partido->goles_visitante ?? '-' }}
-                        </a>
-                    @else
-                        <a href="{{ route('admin.resultados.edit', [$partido, 'volver' => 'dias', 'seccion' => $seccion]) }}"
-                           class="shrink-0 whitespace-nowrap rounded-lg bg-green-800 px-4 py-3 text-center font-semibold text-white">
-                            Registrar resultado
-                        </a>
-                    @endif
-                </li>
-            @endforeach
-        </ul>
-    </section>
+                <form method="POST" action="{{ route('admin.dias.publicar', [$campeonato, $dia['valor']]) }}">
+                    @csrf
+                    <input type="hidden" name="seccion" value="{{ $seccion }}">
+                    <button type="submit" class="whitespace-nowrap rounded-lg border border-gray-500 px-4 py-3 font-semibold text-gray-800">Ocultar día</button>
+                </form>
+            </summary>
+
+            <div class="border-t border-gray-100 px-4 pb-4 pt-3">
+                @include('admin.dias._partidos')
+            </div>
+        </details>
+
+    @else
+
+        <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-lg">{{ $dia['titulo'] }}</h2>
+                    <p class="text-sm font-semibold text-gray-700">{{ $estadoPublicacion }} · {{ $conResultado }} de {{ $total }} con resultado</p>
+                </div>
+                <form method="POST" action="{{ route('admin.dias.publicar', [$campeonato, $dia['valor']]) }}">
+                    @csrf
+                    <input type="hidden" name="seccion" value="{{ $seccion }}">
+                    <button type="submit" class="whitespace-nowrap rounded-lg px-4 py-3 font-semibold {{ $dia['sinPublicar'] === 0 ? 'border border-gray-500 text-gray-800' : 'bg-orange-700 text-white' }}">
+                        {{ $dia['sinPublicar'] === 0 ? 'Ocultar día' : 'Publicar día' }}
+                    </button>
+                </form>
+            </div>
+
+            @include('admin.dias._partidos')
+        </section>
+
+    @endif
 @empty
     <div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-600">
         @if ($seccion === 'publicar')

@@ -9,6 +9,8 @@ use App\Models\Partido;
 use App\Services\GeneradorCalendario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Llave;
+use App\Services\Llaves;
 
 class CalendarioController extends Controller
 {
@@ -77,9 +79,16 @@ class CalendarioController extends Controller
                 ? $eliminatorias->where('nombre', 'Play off')
                 : $eliminatorias->where('nombre', '!=', 'Play off');
 
-            foreach ($fasesEtapa as $f) {
+                        foreach ($fasesEtapa as $f) {
+                $llaves = Llave::where('fase_id', $f->id)
+                    ->with('fase', 'equipoA', 'equipoB', 'ganador', 'partidos.fecha', 'partidos.local', 'partidos.visitante')
+                    ->orderBy('posicion')
+                    ->get()
+                    ->map(fn ($llave) => ['llave' => $llave, 'r' => Llaves::resumen($llave)]);
+
                 $grupos->push([
                     'titulo' => $f->nombre,
+                    'llaves' => $llaves,
                     'fechas' => $f->fechas()->with('partidos.local', 'partidos.visitante')->orderBy('numero')->get(),
                 ]);
             }

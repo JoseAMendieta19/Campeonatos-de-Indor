@@ -52,7 +52,17 @@ class ResultadoController extends Controller
 
         $origen = in_array($request->query('volver'), ['fecha', 'dias'], true) ? $request->query('volver') : null;
 
-        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador', 'amarillas', 'rojas', 'origen'));
+        // Si es un partido de eliminación, se muestra el estado de su llave.
+        $llave = null;
+        $resumen = null;
+
+        if ($partido->llave_id) {
+            $llave = Llave::with('fase', 'equipoA', 'equipoB', 'ganador', 'partidos.fecha', 'partidos.local', 'partidos.visitante')
+                ->find($partido->llave_id);
+            $resumen = Llaves::resumen($llave);
+        }
+
+        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador', 'amarillas', 'rojas', 'origen', 'llave', 'resumen'));
     }
 
     public function update(Request $request, Partido $partido)
@@ -131,10 +141,18 @@ class ResultadoController extends Controller
             ]);
         });
 
-        $mensaje = "Resultado guardado: {$golesLocal} - {$golesVisitante}.";
+                $mensaje = "Resultado guardado: {$golesLocal} - {$golesVisitante}.";
 
         if ($partido->llave_id && $llave = Llave::find($partido->llave_id)) {
             $mensaje .= Llaves::actualizar($llave);
+            $llave->refresh();
+
+            // Llave empatada sin penales: te quedas aquí para anotarlos de una vez.
+            if ($llave->ganador_id === null && Llaves::resumen($llave)['empatado']) {
+                return redirect()
+                    ->route('admin.resultados.edit', [$partido, 'volver' => $request->input('volver'), 'seccion' => $request->input('seccion')])
+                    ->with('ok', $mensaje);
+            }
         }
 
         return $this->volver($partido, $request->input('volver'))->with('ok', $mensaje);

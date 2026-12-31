@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('titulo', 'Calendario')
@@ -141,6 +140,10 @@
             </h2>
         @endif
 
+        @php
+            $llavesPorId = collect($grupo['llaves'] ?? [])->keyBy(fn ($item) => $item['llave']->id);
+        @endphp
+
         <div class="space-y-3">
 
             @foreach ($grupo['fechas'] as $fecha)
@@ -158,6 +161,9 @@
                     $titulo = $fecha->fase->tipo === 'liga'
                         ? 'Fecha '.$fecha->numero
                         : ($fecha->etiqueta ?: 'Fecha '.$fecha->numero);
+
+                    $itemFinal = $grupo['titulo'] === 'Final' ? ($grupo['llaves'] ?? collect())->first() : null;
+                    $campeon = $itemFinal ? $itemFinal['llave']->ganador : null;
                 @endphp
 
                 <details class="group rounded-xl border border-gray-200 bg-white px-4 transition-colors hover:border-gray-300"
@@ -186,10 +192,14 @@
                                 {{ $estado['texto'] }}
                             </span>
 
+                            @if ($campeon)
+                                <span class="text-sm font-bold text-green-900">Campeón: {{ $campeon->nombre }}</span>
+                            @endif
+
                         </span>
 
                         <a href="{{ route('admin.fechas.show', $fecha) }}"
-                        class="shrink-0 rounded-lg bg-green-800 px-4 py-3 text-sm font-semibold text-white hover:bg-green-900 transition">
+                           class="shrink-0 rounded-lg bg-green-800 px-4 py-3 text-sm font-semibold text-white hover:bg-green-900 transition">
                             Abrir
                         </a>
 
@@ -238,6 +248,44 @@
                                             Sin programar
                                         </span>
 
+                                    @endif
+
+                                    {{-- Global y quién pasa (solo en el partido que decide la llave) --}}
+                                    @php
+                                        $item = $partido->llave_id ? ($llavesPorId[$partido->llave_id] ?? null) : null;
+                                    @endphp
+
+                                    @if ($item)
+                                        @php
+                                            $llave = $item['llave'];
+                                            $r = $item['r'];
+                                            $idaVuelta = $llave->fase->ida_vuelta;
+                                            $decide = ! $idaVuelta || $fecha->numero === 2;
+                                        @endphp
+
+                                        @if ($decide && $r['completo'])
+                                            <span class="w-full text-sm text-gray-500">
+                                                @if ($idaVuelta)
+                                                    Global: {{ $llave->equipoA->nombre }}
+                                                    <strong class="text-gray-800">{{ $r['a'] }} - {{ $r['b'] }}</strong>
+                                                    {{ $llave->equipoB->nombre }}
+                                                    ·
+                                                @endif
+
+                                                @if ($llave->ganador)
+                                                    <span class="font-semibold text-green-800">
+                                                        {{ $grupo['titulo'] === 'Final' ? 'Campeón' : ($grupo['titulo'] === 'Tercer puesto' ? 'Tercer lugar' : 'Pasa') }}:
+                                                        {{ $llave->ganador->nombre }}
+                                                        @if ($llave->penales_a !== null)
+                                                            (penales {{ $llave->penales_a }}-{{ $llave->penales_b }})
+                                                        @endif
+                                                    </span>
+                                                @else
+                                                    <span class="font-semibold text-orange-700">Empatado: faltan los penales</span>
+                                                    <a href="{{ route('admin.eliminatorias.show', $campeonato) }}" class="font-medium text-orange-700 underline">Registrarlos</a>
+                                                @endif
+                                            </span>
+                                        @endif
                                     @endif
 
                                 </li>
