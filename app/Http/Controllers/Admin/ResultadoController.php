@@ -13,7 +13,7 @@ use App\Services\Llaves;
 
 class ResultadoController extends Controller
 {
-    public function edit(Partido $partido)
+    public function edit(Request $request, Partido $partido)
     {
         $partido->load('local.jugadores', 'visitante.jugadores', 'fecha.fase');
 
@@ -50,7 +50,9 @@ class ResultadoController extends Controller
             ],
         ];
 
-        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador', 'amarillas', 'rojas'));
+        $origen = in_array($request->query('volver'), ['fecha', 'dias'], true) ? $request->query('volver') : null;
+
+        return view('admin.resultados.editar', compact('partido', 'bloques', 'golesPorJugador', 'amarillas', 'rojas', 'origen'));
     }
 
     public function update(Request $request, Partido $partido)
@@ -135,10 +137,10 @@ class ResultadoController extends Controller
             $mensaje .= Llaves::actualizar($llave);
         }
 
-        return $this->volver($partido)->with('ok', $mensaje);
+        return $this->volver($partido, $request->input('volver'))->with('ok', $mensaje);
     }
 
-    public function destroy(Partido $partido)
+    public function destroy(Request $request, Partido $partido)
     {
         $fase = $partido->fecha->fase;
         if ($fase->tipo === 'liga' && $fase->campeonato->estado !== 'primera_fase') {
@@ -166,7 +168,7 @@ class ResultadoController extends Controller
             Llaves::actualizar($llave);
         }
 
-        return $this->volver($partido)->with('ok', 'Resultado borrado.');
+        return $this->volver($partido, $request->input('volver'))->with('ok', 'Resultado borrado.');
     }
 
     /**
@@ -220,10 +222,19 @@ class ResultadoController extends Controller
         }
     }
 
-    private function volver(Partido $partido)
+    private function volver(Partido $partido, ?string $origen = null)
     {
         $fecha = $partido->fecha;
 
+        if ($origen === 'fecha') {
+            return redirect()->route('admin.fechas.show', $fecha);
+        }
+
+        if ($origen === 'dias') {
+            return redirect()->route('admin.dias.index', $fecha->fase->campeonato);
+        }
+
+        // Sin origen conocido: como antes.
         return $partido->dia
             ? redirect()->route('admin.dias.index', $fecha->fase->campeonato)
             : redirect()->route('admin.fechas.show', $fecha);

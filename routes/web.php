@@ -90,10 +90,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('campeonatos/{campeonato}/cierre', [CierrePrimeraFaseController::class, 'store'])->name('admin.cierre.store');
     Route::delete('campeonatos/{campeonato}/cierre', [CierrePrimeraFaseController::class, 'destroy'])->name('admin.cierre.destroy');
 
-    Route::resource('fechas.partidos', PartidoController::class)
-        ->except(['index', 'show'])
-        ->shallow()
-        ->names('admin.partidos');
+    // Los partidos ya vienen armados: solo se programa o se quita el horario.
+    Route::get('partidos/{partido}/edit', [PartidoController::class, 'edit'])->name('admin.partidos.edit');
+    Route::put('partidos/{partido}', [PartidoController::class, 'update'])->name('admin.partidos.update');
+    Route::delete('partidos/{partido}/horario', [PartidoController::class, 'quitarHorario'])->name('admin.partidos.horario.quitar');
 
     Route::get('partidos/{partido}/resultado', [ResultadoController::class, 'edit'])->name('admin.resultados.edit');
     Route::put('partidos/{partido}/resultado', [ResultadoController::class, 'update'])->name('admin.resultados.update');

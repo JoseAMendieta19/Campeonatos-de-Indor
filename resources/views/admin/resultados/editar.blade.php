@@ -4,7 +4,11 @@
 
 @section('admin')
 <div>
-    <a href="{{ route('admin.fechas.show', $partido->fecha) }}" class="text-sm text-green-800 underline">&larr; {{ $partido->etiqueta_fecha }}</a>
+    @if ($origen === 'dias')
+        <a href="{{ route('admin.dias.index', $partido->fecha->fase->campeonato) }}" class="text-sm text-green-800 underline">&larr; Programación por días</a>
+    @else
+        <a href="{{ route('admin.fechas.show', $partido->fecha) }}" class="text-sm text-green-800 underline">&larr; {{ $partido->etiqueta_fecha }}</a>
+    @endif
 </div>
 
 <div>
@@ -70,6 +74,7 @@
 <form method="POST" action="{{ route('admin.resultados.update', $partido) }}" class="space-y-4">
     @csrf
     @method('PUT')
+    <input type="hidden" name="volver" value="{{ $origen }}">
 
     @foreach ($bloques as $bloque)
         <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
@@ -131,6 +136,7 @@
           onsubmit="return confirm('¿Borrar el resultado de este partido? También se borran sus tarjetas pendientes.')">
         @csrf
         @method('DELETE')
+        <input type="hidden" name="volver" value="{{ $origen }}">
         <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-5 py-3 font-semibold">Borrar resultado</button>
     </form>
 @endif

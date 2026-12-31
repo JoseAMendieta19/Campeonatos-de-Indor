@@ -17,13 +17,17 @@ class FechaController extends Controller
         $campeonato = $fecha->fase->campeonato;
 
         $partidos = $fecha->partidos()->with('local', 'visitante')->orderBy('id')->get();
-        $sinProgramar = $partidos->filter(fn ($p) => ! $p->dia || ! $p->hora)->pluck('id')->all();
+
+        // Solo los que todavía no tienen horario y no se han jugado.
+        $pendientes = $partidos
+            ->filter(fn ($p) => (! $p->dia || ! $p->hora) && ! $p->yaSeJugo())
+            ->values();
 
         $ordenados = $partidos
             ->sortBy(fn ($p) => ($p->dia?->format('Y-m-d') ?? '9999-99-99').' '.($p->hora ?? '99:99'))
             ->values();
 
-        return view('admin.fechas.show', compact('fecha', 'campeonato', 'partidos', 'ordenados', 'sinProgramar'));
+        return view('admin.fechas.show', compact('fecha', 'campeonato', 'ordenados', 'pendientes'));
     }
 
     public function programar(Request $request, Fecha $fecha)
@@ -47,7 +51,17 @@ class FechaController extends Controller
         ]);
 
         $campeonato = $fecha->fase->campeonato;
-        $partidos = $fecha->partidos()->whereIn('id', $datos['partidos'])->orderBy('id')->get();
+
+        // Los partidos ya jugados nunca se reprograman.
+        $partidos = $fecha->partidos()
+            ->whereIn('id', $datos['partidos'])
+            ->whereNull('goles_local')
+            ->orderBy('id')
+            ->get();
+
+        if ($partidos->isEmpty()) {
+            return back()->withInput()->with('error', 'Esos partidos ya se jugaron y no se pueden reprogramar.');
+        }
 
         try {
             $horas = AsignadorHorarios::asignar($partidos, $datos['dia'], $datos['hora'], (int) $datos['duracion'], $campeonato->id);
@@ -66,10 +80,8 @@ class FechaController extends Controller
 
     public function limpiar(Fecha $fecha)
     {
-            $fecha->partidos()->whereNull('goles_local')->update(['dia' => null, 'hora' => null, 'publicado' => false]);
+        $fecha->partidos()->whereNull('goles_local')->update(['dia' => null, 'hora' => null, 'publicado' => false]);
 
         return redirect()->route('admin.fechas.show', $fecha)->with('ok', 'Horarios borrados. Los partidos ya jugados no se tocaron.');
     }
-
-    
 }
