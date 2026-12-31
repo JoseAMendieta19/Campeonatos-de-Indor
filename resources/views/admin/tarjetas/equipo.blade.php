@@ -4,7 +4,7 @@
 
 @section('admin')
 <div>
-    <a href="{{ route('admin.tarjetas.index', $campeonato) }}" class="text-sm text-green-800 underline">&larr; Tarjetas y cobros</a>
+    <a href="{{ route('admin.tarjetas.index', ['campeonato' => $campeonato, 'seccion' => 'tarjetas', 'estado' => $totalPendiente > 0 ? 'pendientes' : 'canceladas']) }}" class="text-sm text-green-800 underline">&larr; Tarjetas y cobros</a>
 </div>
 
 <div>
@@ -12,7 +12,20 @@
     <p class="text-sm text-gray-700">Pendiente: <strong>${{ number_format($totalPendiente, 2) }}</strong></p>
 </div>
 
-@if ($totalPendiente > 0)
+<nav aria-label="Filtro" class="flex gap-2">
+    <a href="{{ route('admin.tarjetas.equipo', ['equipo' => $equipo, 'estado' => 'pendientes']) }}"
+       @if ($estado === 'pendientes') aria-current="true" @endif
+       class="rounded-full border px-4 py-2 text-sm font-semibold {{ $estado === 'pendientes' ? 'border-orange-700 bg-orange-700 text-white' : 'border-gray-400 bg-white text-gray-800' }}">
+        Pendientes ({{ $cuenta['pendientes'] }})
+    </a>
+    <a href="{{ route('admin.tarjetas.equipo', ['equipo' => $equipo, 'estado' => 'pagadas']) }}"
+       @if ($estado === 'pagadas') aria-current="true" @endif
+       class="rounded-full border px-4 py-2 text-sm font-semibold {{ $estado === 'pagadas' ? 'border-green-800 bg-green-800 text-white' : 'border-gray-400 bg-white text-gray-800' }}">
+        Pagadas ({{ $cuenta['pagadas'] }})
+    </a>
+</nav>
+
+@if ($estado === 'pendientes' && $totalPendiente > 0)
     <form method="POST" action="{{ route('admin.tarjetas.pagar-todas', $equipo) }}"
           onsubmit="return confirm('¿Marcar todas las tarjetas de este equipo como pagadas?')">
         @csrf
@@ -24,7 +37,7 @@
     <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
         <div class="flex items-center justify-between gap-3">
             <h2 class="font-bold text-lg">{{ $grupo['jugador']->nombre_completo }}</h2>
-            <span class="text-sm font-semibold">{{ $grupo['pendiente'] > 0 ? 'Debe $'.number_format($grupo['pendiente'], 2) : 'Al día' }}</span>
+            <span class="text-sm font-semibold">{{ $grupo['pendiente'] > 0 ? 'Debe $'.number_format($grupo['pendiente'], 2) : 'Pagado' }}</span>
         </div>
 
         @foreach ($grupo['tarjetas'] as $tarjeta)
@@ -43,6 +56,7 @@
                 </div>
                 <form method="POST" action="{{ route('admin.tarjetas.pago', $tarjeta) }}">
                     @csrf
+                    <input type="hidden" name="estado" value="{{ $estado }}">
                     <button type="submit" class="rounded-lg px-4 py-3 font-semibold {{ $tarjeta->pagada ? 'border border-gray-500 text-gray-800' : 'bg-green-800 text-white' }}">
                         {{ $tarjeta->pagada ? 'Deshacer pago' : 'Marcar pagada' }}
                     </button>
@@ -52,7 +66,11 @@
     </section>
 @empty
     <div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-600">
-        Este equipo no tiene tarjetas.
+        @if ($estado === 'pendientes')
+            Ningún jugador de este equipo debe tarjetas.
+        @else
+            Todavía no hay jugadores con todas sus tarjetas pagadas.
+        @endif
     </div>
 @endforelse
 @endsection
