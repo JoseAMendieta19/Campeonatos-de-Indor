@@ -22,7 +22,7 @@
             ['texto' => 'Cupos', 'url' => route('admin.cupos.edit', $campeonato), 'activa' => request()->routeIs('admin.cupos.*'), 'nota' => null],
         ],
         'calendario' => [
-            ['texto' => 'Primera fase', 'url' => route('admin.calendario.index', $campeonato), 'activa' => request()->routeIs('admin.calendario.*'), 'nota' => null],
+            ['texto' => 'Calendario', 'url' => route('admin.calendario.index', $campeonato), 'activa' => request()->routeIs('admin.calendario.*'), 'nota' => null],
             ['texto' => 'Por días', 'url' => route('admin.dias.index', $campeonato), 'activa' => request()->routeIs('admin.dias.*'), 'nota' => null],
         ],
         default => [

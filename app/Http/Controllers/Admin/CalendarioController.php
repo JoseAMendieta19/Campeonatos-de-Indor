@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Campeonato;
+use App\Models\Fecha;
 use App\Models\Partido;
 use App\Services\GeneradorCalendario;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CalendarioController extends Controller
 {
-    public function index(Campeonato $campeonato)
+    public function index(Request $request, Campeonato $campeonato)
     {
         $equipos = $campeonato->equipos()->orderBy('nombre')->get();
         $fase = $campeonato->fases()->where('tipo', 'liga')->first();
@@ -41,7 +43,94 @@ class CalendarioController extends Controller
             }
         }
 
-        return view('admin.calendario.index', compact('campeonato', 'equipos', 'fase', 'fechas', 'descansan', 'faltan'));
+        // ---------- Etapas disponibles ----------
+        $eliminatorias = $campeonato->fases()->where('tipo', 'eliminatoria')->orderBy('orden')->orderBy('id')->get();
+        $hayPlayoff = $eliminatorias->contains('nombre', 'Play off');
+        $hayFinal = $eliminatorias->contains(fn ($f) => $f->nombre !== 'Play off');
+
+        $etapas = ['primera' => 'Primera fase'];
+
+        if ($hayPlayoff) {
+            $etapas['playoff'] = 'Play off';
+        }
+
+        if ($hayFinal) {
+            $etapas['final'] = 'Fase final';
+        }
+
+        $porDefecto = $hayFinal ? 'final' : ($hayPlayoff ? 'playoff' : 'primera');
+        $etapa = (string) $request->query('etapa', '');
+
+        if (! isset($etapas[$etapa])) {
+            $etapa = $porDefecto;
+        }
+
+        // ---------- Grupos de fechas de la etapa elegida ----------
+        $grupos = collect();
+
+        if ($etapa === 'primera') {
+            if ($fase) {
+                $grupos->push(['titulo' => null, 'fechas' => $fechas]);
+            }
+        } else {
+            $fasesEtapa = $etapa === 'playoff'
+                ? $eliminatorias->where('nombre', 'Play off')
+                : $eliminatorias->where('nombre', '!=', 'Play off');
+
+            foreach ($fasesEtapa as $f) {
+                $grupos->push([
+                    'titulo' => $f->nombre,
+                    'fechas' => $f->fechas()->with('partidos.local', 'partidos.visitante')->orderBy('numero')->get(),
+                ]);
+            }
+        }
+
+        // Estado de cada fecha y cuál se abre al entrar (la primera que no está completa).
+        $estados = $grupos->flatMap(fn ($g) => $g['fechas'])
+            ->mapWithKeys(fn ($f) => [$f->id => $this->estadoFecha($f)]);
+
+        $abierta = $estados->filter(fn ($e) => ! $e['completa'])->keys()->first();
+
+        return view('admin.calendario.index', compact(
+            'campeonato', 'equipos', 'fase', 'descansan', 'faltan', 'etapas', 'etapa', 'grupos', 'estados', 'abierta'
+        ));
+    }
+
+    /**
+     * Resume cómo va una fecha: sin programar, programada, en juego o completada.
+     */
+    private function estadoFecha(Fecha $fecha): array
+    {
+        $partidos = $fecha->partidos;
+        $total = $partidos->count();
+        $jugados = $partidos->filter(fn ($p) => $p->yaSeJugo())->count();
+        $programados = $partidos->filter(fn ($p) => $p->dia && $p->hora)->count();
+
+        if ($total > 0 && $jugados === $total) {
+            return ['clave' => 'completada', 'texto' => 'Completada', 'completa' => true];
+        }
+
+        if ($jugados > 0) {
+            return ['clave' => 'en_juego', 'texto' => "En juego · {$jugados} de {$total} jugados", 'completa' => false];
+        }
+
+        if ($programados === 0) {
+            return ['clave' => 'sin_programar', 'texto' => 'Sin programar', 'completa' => false];
+        }
+
+        if ($programados < $total) {
+            return ['clave' => 'programada', 'texto' => "Programada a medias · {$programados} de {$total}", 'completa' => false];
+        }
+
+        $dias = $partidos->filter(fn ($p) => $p->dia)->sortBy(fn ($p) => $p->dia->timestamp)->values();
+        $primero = $dias->first()->dia->locale('es')->isoFormat('ddd D/MM');
+        $ultimo = $dias->last()->dia->locale('es')->isoFormat('ddd D/MM');
+
+        return [
+            'clave' => 'programada',
+            'texto' => $primero === $ultimo ? "Programada · {$primero}" : "Programada · {$primero} al {$ultimo}",
+            'completa' => false,
+        ];
     }
 
     public function generar(Campeonato $campeonato)
