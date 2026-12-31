@@ -23,7 +23,7 @@
         ],
         'calendario' => [
             ['texto' => 'Calendario', 'url' => route('admin.calendario.index', $campeonato), 'activa' => request()->routeIs('admin.calendario.*'), 'nota' => null],
-            ['texto' => 'Por días', 'url' => route('admin.dias.index', $campeonato), 'activa' => request()->routeIs('admin.dias.*'), 'nota' => null],
+            ['texto' => 'Publicar', 'url' => route('admin.dias.index', $campeonato), 'activa' => request()->routeIs('admin.dias.*'), 'nota' => null],
         ],
         default => [
             ['texto' => '1. Cerrar fase', 'url' => route('admin.cierre.show', $campeonato), 'activa' => request()->routeIs('admin.cierre.*'), 'nota' => $nota1],

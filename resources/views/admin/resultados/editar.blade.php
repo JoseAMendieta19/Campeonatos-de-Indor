@@ -5,7 +5,7 @@
 @section('admin')
 <div>
     @if ($origen === 'dias')
-        <a href="{{ route('admin.dias.index', $partido->fecha->fase->campeonato) }}" class="text-sm text-green-800 underline">&larr; Programación por días</a>
+        <a href="{{ route('admin.dias.index', [$partido->fecha->fase->campeonato, 'seccion' => request('seccion')]) }}" class="text-sm text-green-800 underline">&larr; Publicar</a>
     @else
         <a href="{{ route('admin.fechas.show', $partido->fecha) }}" class="text-sm text-green-800 underline">&larr; {{ $partido->etiqueta_fecha }}</a>
     @endif
@@ -75,6 +75,7 @@
     @csrf
     @method('PUT')
     <input type="hidden" name="volver" value="{{ $origen }}">
+    <input type="hidden" name="seccion" value="{{ request('seccion') }}">
 
     @foreach ($bloques as $bloque)
         <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
@@ -137,6 +138,7 @@
         @csrf
         @method('DELETE')
         <input type="hidden" name="volver" value="{{ $origen }}">
+            <input type="hidden" name="seccion" value="{{ request('seccion') }}">
         <button type="submit" class="rounded-lg border border-red-700 text-red-700 px-5 py-3 font-semibold">Borrar resultado</button>
     </form>
 @endif

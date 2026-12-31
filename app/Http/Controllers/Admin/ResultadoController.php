@@ -231,7 +231,7 @@ class ResultadoController extends Controller
         }
 
         if ($origen === 'dias') {
-            return redirect()->route('admin.dias.index', $fecha->fase->campeonato);
+            return redirect()->route('admin.dias.index', [$fecha->fase->campeonato, 'seccion' => request()->input('seccion')]);
         }
 
         // Sin origen conocido: como antes.
