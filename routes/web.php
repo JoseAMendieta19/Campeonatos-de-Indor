@@ -25,9 +25,12 @@ use App\Http\Controllers\Admin\InscripcionController;
 Route::redirect('/', '/ingresar');
 
 // ---------- Público (sin login) ----------
-Route::get('/c/{campeonato:slug}', [CampeonatoPublicoController::class, 'inicio'])
+Route::get('/c/{campeonato:slug}', [CampeonatoPublicoController::class, 'partidos'])
     ->name('publico.campeonato');
 
+Route::get('/c/{campeonato:slug}/equipos', [CampeonatoPublicoController::class, 'equipos'])
+    ->name('publico.equipos');
+    
 Route::get('/c/{campeonato:slug}/equipos/{equipo}', [CampeonatoPublicoController::class, 'equipo'])
     ->scopeBindings()
     ->name('publico.equipo');

@@ -12,7 +12,7 @@ use App\Services\Estadisticas;
 
 class CampeonatoPublicoController extends Controller
 {
-    public function inicio(Campeonato $campeonato)
+    public function equipos(Campeonato $campeonato)
     {
         $equipos = $campeonato->equipos()->withCount('jugadores')->orderBy('nombre')->get();
 

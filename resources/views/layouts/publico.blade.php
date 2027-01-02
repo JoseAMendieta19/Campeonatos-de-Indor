@@ -1,47 +1,48 @@
 @extends('layouts.base')
 
 @section('contenido')
+@php
+    $hayLlaves = $campeonato->fases()->where('tipo', 'eliminatoria')->exists();
+
+    $pestanas = [
+        ['texto' => 'Partidos', 'url' => route('publico.partidos', $campeonato->slug), 'activa' => request()->routeIs('publico.campeonato', 'publico.partidos', 'publico.partido')],
+        ['texto' => 'Tabla', 'url' => route('publico.tabla', $campeonato->slug), 'activa' => request()->routeIs('publico.tabla')],
+    ];
+
+    if ($hayLlaves) {
+        $pestanas[] = ['texto' => 'Llaves', 'url' => route('publico.llaves', $campeonato->slug), 'activa' => request()->routeIs('publico.llaves')];
+    }
+
+    $pestanas[] = ['texto' => 'Goleadores', 'url' => route('publico.goleadores', $campeonato->slug), 'activa' => request()->routeIs('publico.goleadores')];
+    $pestanas[] = ['texto' => 'Equipos', 'url' => route('publico.equipos', $campeonato->slug), 'activa' => request()->routeIs('publico.equipos', 'publico.equipo')];
+@endphp
+
 <header class="bg-green-800 text-white p-4">
     <p class="text-xs uppercase tracking-wide text-green-100">Campeonato</p>
     <a href="{{ route('publico.campeonato', $campeonato->slug) }}" class="text-2xl font-bold">{{ $campeonato->nombre }}</a>
 </header>
+
+<nav id="menu" aria-label="Secciones" class="sticky top-0 z-10 flex border-b border-gray-300 bg-white">
+    @foreach ($pestanas as $p)
+        <a href="{{ $p['url'] }}"
+           @if ($p['activa']) aria-current="page" @endif
+           class="flex-1 border-b-4 px-1 py-3 text-center text-xs font-semibold sm:text-sm {{ $p['activa'] ? 'border-green-800 bg-green-50 text-green-900' : 'border-transparent text-gray-700' }}">
+            {{ $p['texto'] }}
+        </a>
+    @endforeach
+</nav>
+
 <p id="actualizado" class="max-w-2xl mx-auto px-4 pt-2 text-xs text-gray-600">Esta pantalla se actualiza sola cada 45 segundos.</p>
 
-<main class="p-4 pb-28 max-w-2xl mx-auto space-y-3">
+<main class="p-4 pb-8 max-w-2xl mx-auto space-y-3">
     @yield('publico')
 </main>
 
-<nav aria-label="Secciones" class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-300 flex">
-    <a href="{{ route('publico.campeonato', $campeonato->slug) }}"
-       @if (request()->routeIs('publico.campeonato', 'publico.equipo')) aria-current="page" @endif
-       class="flex-1 text-center py-4 px-1 text-xs sm:text-sm font-semibold {{ request()->routeIs('publico.campeonato', 'publico.equipo') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
-        Equipos
-    </a>
-    <a href="{{ route('publico.partidos', $campeonato->slug) }}"
-       @if (request()->routeIs('publico.partidos', 'publico.partido')) aria-current="page" @endif
-       class="flex-1 text-center py-4 px-1 text-xs sm:text-sm font-semibold {{ request()->routeIs('publico.partidos', 'publico.partido') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
-        Partidos
-    </a>
-    <a href="{{ route('publico.tabla', $campeonato->slug) }}"
-       @if (request()->routeIs('publico.tabla')) aria-current="page" @endif
-       class="flex-1 text-center py-4 px-1 text-xs sm:text-sm font-semibold {{ request()->routeIs('publico.tabla') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
-        Tabla
-    </a>
-    <a href="{{ route('publico.llaves', $campeonato->slug) }}"
-       @if (request()->routeIs('publico.llaves')) aria-current="page" @endif
-       class="flex-1 text-center py-4 px-1 text-xs sm:text-sm font-semibold {{ request()->routeIs('publico.llaves') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
-        Llaves
-    </a>
-    <a href="{{ route('publico.goleadores', $campeonato->slug) }}"
-       @if (request()->routeIs('publico.goleadores')) aria-current="page" @endif
-       class="flex-1 text-center py-4 px-1 text-xs sm:text-sm font-semibold {{ request()->routeIs('publico.goleadores') ? 'bg-green-100 text-green-900' : 'text-gray-700' }}">
-        Goleadores
-    </a>
-</nav>
 <script>
 (function () {
     var INTERVALO = 45000; // milisegundos: 45 segundos
     var main = document.querySelector('main');
+    var menu = document.getElementById('menu');
     var aviso = document.getElementById('actualizado');
     var ultimo = Date.now();
     var enCurso = false;
@@ -68,7 +69,14 @@
                 return respuesta.text();
             })
             .then(function (html) {
-                var nuevo = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var nuevo = doc.querySelector('main');
+                var menuNuevo = doc.getElementById('menu');
+
+                // El menú se actualiza para que aparezca "Llaves" cuando ya existan.
+                if (menu && menuNuevo && menuNuevo.innerHTML !== menu.innerHTML) {
+                    menu.innerHTML = menuNuevo.innerHTML;
+                }
 
                 if (nuevo && nuevo.innerHTML !== main.innerHTML) {
                     // Guardamos la posición de las filas que se deslizan (los días) para no perderla.

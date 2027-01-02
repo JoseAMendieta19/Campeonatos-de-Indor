@@ -63,7 +63,7 @@
                         @php $visible = $partido->publicado && $partido->dia; @endphp
 
                         @if ($visible)
-                            <a href="{{ route('publico.partido', [$campeonato->slug, $partido->id]) }}" class="block rounded-lg border border-gray-200 p-3">
+                            <a href="{{ route('publico.partido', ['campeonato' => $campeonato->slug, 'partido' => $partido->id, 'desde' => 'llaves']) }}" class="block rounded-lg border border-gray-200 p-3">
                         @else
                             <div class="rounded-lg border border-gray-200 p-3">
                         @endif

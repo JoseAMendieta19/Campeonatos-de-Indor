@@ -4,7 +4,9 @@
 
 @section('publico')
 <div>
-    @if ($partido->dia)
+    @if (request('desde') === 'llaves')
+        <a href="{{ route('publico.llaves', $campeonato->slug) }}" class="text-sm text-green-800 underline">&larr; Llaves</a>
+    @elseif ($partido->dia)
         <a href="{{ route('publico.partidos', [$campeonato->slug, $partido->dia->format('Y-m-d')]) }}" class="text-sm text-green-800 underline">&larr; Partidos</a>
     @else
         <a href="{{ route('publico.partidos', $campeonato->slug) }}" class="text-sm text-green-800 underline">&larr; Partidos</a>

@@ -4,7 +4,7 @@
 
 @section('publico')
 <div>
-    <a href="{{ route('publico.campeonato', $campeonato->slug) }}" class="text-sm text-green-800 underline">&larr; Todos los equipos</a>
+    <a href="{{ route('publico.equipos', $campeonato->slug) }}" class="text-sm text-green-800 underline">&larr; Todos los equipos</a>
 </div>
 
 <div>
