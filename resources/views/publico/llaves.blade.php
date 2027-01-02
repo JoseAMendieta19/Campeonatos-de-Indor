@@ -47,23 +47,35 @@
                 </section>
             @endif
         @endif
-    @endif
+    @else
+        <div class="relative flex gap-2 overflow-x-auto pb-1">
+            @foreach ($bloques as $b)
+                <a href="{{ route('publico.llaves', ['campeonato' => $campeonato->slug, 'ronda' => $b['fase']->id]) }}"
+                   @if ($b['fase']->id === $actual['fase']->id) aria-current="page" @endif
+                   class="shrink-0 min-h-11 flex items-center rounded-full border border-green-800 px-4 text-sm font-semibold {{ $b['fase']->id === $actual['fase']->id ? 'bg-green-800 text-white' : 'bg-white text-green-900' }}">
+                    {{ $b['fase']->nombre }}
+                </a>
+            @endforeach
+        </div>
 
-    @foreach ($bloques as $bloque)
         <section class="space-y-3">
-            <h2 class="font-bold text-lg">{{ $bloque['fase']->nombre }}</h2>
+            <h2 class="font-bold text-lg">{{ $actual['fase']->nombre }}</h2>
 
-            @foreach ($bloque['llaves'] as $llave)
-                @php $r = $bloque['resumenes'][$llave->id]; @endphp
+            @foreach ($actual['llaves'] as $llave)
+                @php
+                    $r = $actual['resumenes'][$llave->id];
+                @endphp
 
                 <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
                     <p class="font-bold">{{ $llave->equipoA->nombre }} vs {{ $llave->equipoB->nombre }}</p>
 
                     @foreach ($llave->partidos->sortBy(fn ($p) => $p->fecha->numero) as $partido)
-                        @php $visible = $partido->publicado && $partido->dia; @endphp
+                        @php
+                            $visible = $partido->publicado && $partido->dia;
+                        @endphp
 
                         @if ($visible)
-                            <a href="{{ route('publico.partido', ['campeonato' => $campeonato->slug, 'partido' => $partido->id, 'desde' => 'llaves']) }}" class="block rounded-lg border border-gray-200 p-3">
+                            <a href="{{ route('publico.partido', ['campeonato' => $campeonato->slug, 'partido' => $partido->id, 'desde' => 'llaves', 'ronda' => $actual['fase']->id]) }}" class="block rounded-lg border border-gray-200 p-3">
                         @else
                             <div class="rounded-lg border border-gray-200 p-3">
                         @endif
@@ -71,15 +83,19 @@
                                 {{ $partido->fecha->etiqueta }}
                                 @if ($visible)
                                     · {{ $partido->dia->locale('es')->isoFormat('ddd D MMM') }}
-                                         @if ($partido->hora)
+                                    @if ($partido->hora)
                                         {{ \Illuminate\Support\Carbon::parse($partido->hora)->format('g:i A') }}
                                     @endif
                                 @else
                                     · por programar
                                 @endif
                             </p>
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                                <span class="text-sm font-semibold text-right">{{ $partido->local->nombre }}</span>
+                                                        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                                <div class="flex items-center justify-end gap-2">
+                                    <span class="text-sm font-semibold text-right leading-tight">{{ $partido->local->nombre }}</span>
+                                    @include('publico._escudo', ['equipo' => $partido->local, 'clase' => 'h-7 w-7'])
+                                </div>
+
                                 <span class="min-w-12 text-center font-bold">
                                     @if ($partido->yaSeJugo())
                                         {{ $partido->goles_local }} - {{ $partido->goles_visitante }}
@@ -87,7 +103,11 @@
                                         vs
                                     @endif
                                 </span>
-                                <span class="text-sm font-semibold">{{ $partido->visitante->nombre }}</span>
+
+                                <div class="flex items-center gap-2">
+                                    @include('publico._escudo', ['equipo' => $partido->visitante, 'clase' => 'h-7 w-7'])
+                                    <span class="text-sm font-semibold leading-tight">{{ $partido->visitante->nombre }}</span>
+                                </div>
                             </div>
                         @if ($visible)
                             </a>
@@ -97,7 +117,7 @@
                     @endforeach
 
                     @if ($r['completo'])
-                        @if ($bloque['fase']->ida_vuelta)
+                        @if ($actual['fase']->ida_vuelta)
                             <p class="text-sm">Global: {{ $llave->equipoA->nombre }} <strong>{{ $r['a'] }}</strong> - <strong>{{ $r['b'] }}</strong> {{ $llave->equipoB->nombre }}</p>
                         @endif
 
@@ -113,6 +133,15 @@
                 </div>
             @endforeach
         </section>
-    @endforeach
+
+        <script>
+        (function () {
+            var activo = document.querySelector('main a.shrink-0[aria-current="page"]');
+            if (!activo) { return; }
+            var fila = activo.parentElement;
+            fila.scrollLeft = activo.offsetLeft - (fila.clientWidth - activo.offsetWidth) / 2;
+        })();
+        </script>
+    @endif
 @endif
 @endsection

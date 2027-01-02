@@ -9,6 +9,7 @@ use App\Models\Llave;
 use App\Models\Partido;
 use App\Services\Estadisticas;
 use App\Services\Llaves;
+use Illuminate\Http\Request;
 
 class PartidoPublicoController extends Controller
 {
@@ -71,7 +72,7 @@ class PartidoPublicoController extends Controller
         ));
     }
 
-    public function llaves(Campeonato $campeonato)
+    public function llaves(Request $request, Campeonato $campeonato)
     {
         $disponible = $campeonato->estado !== 'primera_fase';
 
@@ -80,6 +81,7 @@ class PartidoPublicoController extends Controller
         $terceroGanador = null;
         $directos = collect();
         $playoff = collect();
+        $actual = null;
 
         if ($disponible) {
             $fases = Fase::where('campeonato_id', $campeonato->id)
@@ -106,6 +108,18 @@ class PartidoPublicoController extends Controller
             $campeon = $final ? $final['llaves']->first()?->ganador : null;
             $terceroGanador = $tercero ? $tercero['llaves']->first()?->ganador : null;
 
+            if ($bloques->isNotEmpty()) {
+                $pedida = (int) $request->query('ronda');
+
+                $actual = $bloques->first(fn ($b) => $b['fase']->id === $pedida);
+
+                if (! $actual) {
+                    $actual = $bloques->first(fn ($b) => $b['llaves']->whereNull('ganador_id')->isNotEmpty())
+                        ?? $bloques->first(fn ($b) => $b['fase']->nombre === 'Final')
+                        ?? $bloques->last();
+                }
+            }
+
             if ($bloques->isEmpty()) {
                 $tabla = Estadisticas::tabla($campeonato)->values();
                 $directos = $tabla->filter(fn ($f) => $f['zona'] === 'directo')->pluck('equipo')->values();
@@ -114,7 +128,7 @@ class PartidoPublicoController extends Controller
         }
 
         return view('publico.llaves', compact(
-            'campeonato', 'disponible', 'bloques', 'campeon', 'terceroGanador', 'directos', 'playoff'
+            'campeonato', 'disponible', 'bloques', 'campeon', 'terceroGanador', 'directos', 'playoff','actual'
         ));
     }
 }
