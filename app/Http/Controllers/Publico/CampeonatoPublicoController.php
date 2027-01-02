@@ -9,6 +9,7 @@ use App\Models\Partido;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use App\Services\Estadisticas;
+use App\Models\Tarjeta;
 
 class CampeonatoPublicoController extends Controller
 {
@@ -21,10 +22,34 @@ class CampeonatoPublicoController extends Controller
 
     public function equipo(Campeonato $campeonato, Equipo $equipo)
     {
-        $jugadores = $equipo->jugadores()->orderBy('apellidos')->orderBy('nombres')->get();
+        $jugadores = $equipo->jugadores()->withCount('goles')->orderBy('apellidos')->orderBy('nombres')->get();
         $porCategoria = $jugadores->countBy('categoria');
 
-        return view('publico.equipo', compact('campeonato', 'equipo', 'jugadores', 'porCategoria'));
+        // Tarjetas por jugador (solo los conteos, nunca los valores ni los pagos).
+        $tarjetas = Tarjeta::whereIn('jugador_id', $jugadores->pluck('id'))
+            ->selectRaw('jugador_id, tipo, COUNT(*) as total')
+            ->groupBy('jugador_id', 'tipo')
+            ->get();
+
+        $amarillas = $tarjetas->where('tipo', 'amarilla')->pluck('total', 'jugador_id');
+        $rojas = $tarjetas->where('tipo', 'roja')->pluck('total', 'jugador_id');
+
+        $titulos = ['ARQ' => 'Porteros', 'DEF' => 'Defensas', 'MED' => 'Mediocampistas', 'DEL' => 'Delanteros'];
+
+        $ordenar = fn ($lista) => $lista
+            ->sort(fn ($a, $b) => [$a->numero_camiseta ?? 999, $a->apellidos] <=> [$b->numero_camiseta ?? 999, $b->apellidos])
+            ->values();
+
+        $grupos = collect($titulos)
+            ->map(fn ($titulo, $clave) => ['titulo' => $titulo, 'jugadores' => $ordenar($jugadores->where('posicion', $clave))])
+            ->values();
+
+        $sinPosicion = $jugadores->filter(fn ($j) => ! $j->posicion || ! isset($titulos[$j->posicion]));
+        $grupos->push(['titulo' => 'Sin posición', 'jugadores' => $ordenar($sinPosicion)]);
+
+        $grupos = $grupos->filter(fn ($g) => $g['jugadores']->isNotEmpty())->values();
+
+        return view('publico.equipo', compact('campeonato', 'equipo', 'jugadores', 'porCategoria', 'grupos', 'amarillas', 'rojas'));
     }
 
     public function partidos(Campeonato $campeonato, ?string $dia = null)
