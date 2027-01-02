@@ -32,27 +32,9 @@
         <p class="text-sm text-gray-700">Llaves definidas: {{ $llaves->whereNotNull('ganador_id')->count() }} de {{ $llaves->count() }}.</p>
     </section>
 
-        @php
-        $partidosPlayoff = $llaves->flatMap(fn ($l) => $l->partidos);
-        $fechasPorProgramar = $fechas->filter(
-            fn ($fecha) => $partidosPlayoff->where('fecha_id', $fecha->id)
-                ->contains(fn ($p) => ! $p->yaSeJugo() && (! $p->dia || ! $p->hora))
-        );
-    @endphp
-
-    @if ($fechasPorProgramar->isNotEmpty())
-        <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
-            <h2 class="font-bold text-lg">Programar los partidos</h2>
-            <p class="text-sm text-gray-700">Elige días y horas igual que en la primera fase.</p>
-            <div class="flex flex-wrap gap-3">
-                @foreach ($fechasPorProgramar as $fecha)
-                    <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 font-semibold">{{ $fecha->etiqueta }}</a>
-                @endforeach
-            </div>
-        </section>
-    @else
-        <p class="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">Todos los partidos del play off ya tienen día y hora, o ya se jugaron.</p>
-    @endif
+            <a href="{{ route('admin.calendario.index', ['campeonato' => $campeonato, 'etapa' => 'playoff']) }}" class="inline-block text-sm font-semibold text-green-800 underline">
+        Programar y registrar resultados en Calendario &rarr;
+    </a>
 
     @if ($campeonato->estado === 'playoff' && ! $hayJugados)
         <form method="POST" action="{{ route('admin.sorteo.destroy', $campeonato) }}"

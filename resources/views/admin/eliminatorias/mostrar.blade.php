@@ -43,11 +43,6 @@
         $definidas = $bloque['llaves']->whereNotNull('ganador_id')->count();
         $total = $bloque['llaves']->count();
         $completa = $total > 0 && $definidas === $total;
-        $partidosRonda = $bloque['llaves']->flatMap(fn ($l) => $l->partidos);
-        $fechasPorProgramar = $bloque['fechas']->filter(
-            fn ($fecha) => $partidosRonda->where('fecha_id', $fecha->id)
-                ->contains(fn ($p) => ! $p->yaSeJugo() && (! $p->dia || ! $p->hora))
-        );
     @endphp
 
     <details class="group rounded-xl border border-gray-300 bg-gray-50" @if ($loop->last) open @endif>
@@ -74,13 +69,9 @@
                 @include('admin.eliminatorias._llave', ['llave' => $llave, 'r' => $bloque['resumenes'][$llave->id]])
             @endforeach
 
-            @if ($fechasPorProgramar->isNotEmpty())
-                <div class="flex flex-wrap gap-3">
-                    @foreach ($fechasPorProgramar as $fecha)
-                        <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 px-4 py-3 text-sm font-semibold text-white">Programar: {{ $fecha->etiqueta }}</a>
-                    @endforeach
-                </div>
-            @endif
+                        <a href="{{ route('admin.calendario.index', ['campeonato' => $campeonato, 'etapa' => 'final']) }}" class="inline-block text-sm font-semibold text-green-800 underline">
+                Programar y registrar resultados en Calendario &rarr;
+            </a>
         </div>
     </details>
 @endforeach

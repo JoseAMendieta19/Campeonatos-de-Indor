@@ -73,6 +73,6 @@
 <a href="{{ $campeonato->estado === 'primera_fase_cerrada' && ($campeonato->cupos_playoff ?? 0) > 0 ? route('admin.sorteo.show', $campeonato) : (in_array($campeonato->estado, ['primera_fase', 'primera_fase_cerrada'], true) ? route('admin.cierre.show', $campeonato) : route('admin.eliminatorias.show', $campeonato)) }}"
    class="block bg-white rounded-xl border border-gray-200 p-3">
     <h3 class="font-bold text-lg">Eliminatorias y play off</h3>
-    <p class="text-sm text-gray-600">{{ $etapa }} · cierre, sorteo y llaves</p>
+    <p class="text-sm text-gray-600">{{ $etapa }} · cierre, play off y llaves</p>
 </a>
 @endsection
