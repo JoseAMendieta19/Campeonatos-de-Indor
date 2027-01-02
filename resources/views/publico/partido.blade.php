@@ -17,7 +17,11 @@
     <p class="text-xs font-semibold text-gray-600 text-center">{{ $partido->etiqueta_fecha }}</p>
 
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <span class="font-bold text-right">{{ $partido->local->nombre }}</span>
+        <div class="flex flex-col items-center gap-2 text-center">
+            @include('publico._escudo', ['equipo' => $partido->local, 'clase' => 'h-16 w-16'])
+            <span class="font-bold leading-tight">{{ $partido->local->nombre }}</span>
+        </div>
+
         <span class="min-w-16 text-center text-3xl font-bold">
             @if ($jugado)
                 {{ $partido->goles_local }} - {{ $partido->goles_visitante }}
@@ -25,14 +29,18 @@
                 vs
             @endif
         </span>
-        <span class="font-bold">{{ $partido->visitante->nombre }}</span>
+
+        <div class="flex flex-col items-center gap-2 text-center">
+            @include('publico._escudo', ['equipo' => $partido->visitante, 'clase' => 'h-16 w-16'])
+            <span class="font-bold leading-tight">{{ $partido->visitante->nombre }}</span>
+        </div>
     </div>
 
     @if ($partido->dia)
         <p class="text-sm text-center text-gray-700">
             {{ \Illuminate\Support\Str::ucfirst($partido->dia->locale('es')->isoFormat('dddd D [de] MMMM')) }}
             @if ($partido->hora)
-                · {{ substr($partido->hora, 0, 5) }}
+                · {{ \Illuminate\Support\Carbon::parse($partido->hora)->format('g:i A') }}
             @endif
         </p>
     @endif
@@ -71,68 +79,84 @@
         <p class="text-sm text-gray-800">El partido se dio por ganado 3-0 al rival.</p>
     </section>
 @elseif ($jugado)
-    <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
-        <h2 class="font-bold text-lg">Goles</h2>
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <h2 class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-700">Goles</h2>
 
-        @foreach ($lados as $lado)
-            <div>
-                <h3 class="font-semibold">{{ $lado['equipo']->nombre }}</h3>
+        <div class="grid grid-cols-2 divide-x divide-gray-200">
+            @foreach ($lados as $lado)
+                @php
+                    $esLocal = $loop->first;
+                    $ordFoto = $esLocal ? 'order-1' : 'order-3';
+                    $ordIcono = $esLocal ? 'order-3' : 'order-1';
+                    $alinear = $esLocal ? 'text-right' : 'text-left';
+                @endphp
 
-                @if ($lado['goles']->isEmpty() && $lado['autogoles'] === 0)
-                    <p class="text-sm text-gray-600">Sin goles.</p>
-                @else
-                    <ul class="text-sm list-disc pl-5">
-                        @foreach ($lado['goles'] as $gol)
-                            <li>
-                                {{ $gol['jugador']->nombre_completo }}
-                                @if ($gol['cantidad'] > 1)
-                                    (x{{ $gol['cantidad'] }})
-                                @endif
-                            </li>
-                        @endforeach
-                        @if ($lado['autogoles'] > 0)
-                            <li>
-                                Autogol del rival
-                                @if ($lado['autogoles'] > 1)
-                                    (x{{ $lado['autogoles'] }})
-                                @endif
-                            </li>
-                        @endif
-                    </ul>
-                @endif
-            </div>
-        @endforeach
+                <div class="min-w-0 divide-y divide-gray-100">
+                    @foreach ($lado['goles'] as $gol)
+                        <div class="flex items-center gap-2 p-3">
+                            <span class="{{ $ordFoto }}">
+                                @include('publico._foto_jugador', ['jugador' => $gol['jugador']])
+                            </span>
+                            <span class="order-2 min-w-0 flex-1 text-sm font-semibold leading-tight {{ $alinear }}">{{ $gol['jugador']->nombre_completo }}</span>
+                            <span class="{{ $ordIcono }} shrink-0 text-base" role="img" aria-label="Gol">⚽</span>
+                            @if ($gol['cantidad'] > 1)
+                                <span class="{{ $ordIcono }} shrink-0 text-xs font-bold">x{{ $gol['cantidad'] }}</span>
+                            @endif
+                        </div>
+                    @endforeach
+
+                    @if ($lado['autogoles'] > 0)
+                        <div class="flex items-center gap-2 p-3">
+                            <span class="order-2 min-w-0 flex-1 text-sm text-gray-700 {{ $alinear }}">Autogol del rival</span>
+                            <span class="{{ $ordIcono }} shrink-0 text-base" role="img" aria-label="Gol">⚽</span>
+                            @if ($lado['autogoles'] > 1)
+                                <span class="{{ $ordIcono }} shrink-0 text-xs font-bold">x{{ $lado['autogoles'] }}</span>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if ($lado['goles']->isEmpty() && $lado['autogoles'] === 0)
+                        <p class="p-3 text-sm text-gray-500 {{ $alinear }}">Sin goles</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
     </section>
 
-    <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
-        <h2 class="font-bold text-lg">Tarjetas</h2>
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <h2 class="border-b border-gray-200 bg-gray-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-700">Tarjetas</h2>
 
-        @foreach ($lados as $lado)
-            <div>
-                <h3 class="font-semibold">{{ $lado['equipo']->nombre }}</h3>
+        <div class="grid grid-cols-2 divide-x divide-gray-200">
+            @foreach ($lados as $lado)
+                @php
+                    $esLocal = $loop->first;
+                    $ordFoto = $esLocal ? 'order-1' : 'order-3';
+                    $ordIcono = $esLocal ? 'order-3' : 'order-1';
+                    $alinear = $esLocal ? 'text-right' : 'text-left';
+                @endphp
 
-                @if ($lado['tarjetas']->isEmpty())
-                    <p class="text-sm text-gray-600">Sin tarjetas.</p>
-                @else
-                    <ul class="text-sm list-disc pl-5">
-                        @foreach ($lado['tarjetas'] as $t)
-                            <li>
-                                {{ $t['jugador']->nombre_completo }}:
-                                @if ($t['amarillas'] > 0)
-                                    {{ $t['amarillas'] === 1 ? 'amarilla' : $t['amarillas'].' amarillas' }}
-                                @endif
-                                @if ($t['amarillas'] > 0 && $t['roja'])
-                                    y
-                                @endif
+                <div class="min-w-0 divide-y divide-gray-100">
+                    @forelse ($lado['tarjetas'] as $t)
+                        <div class="flex items-center gap-2 p-3">
+                            <span class="{{ $ordFoto }}">
+                                @include('publico._foto_jugador', ['jugador' => $t['jugador']])
+                            </span>
+                            <span class="order-2 min-w-0 flex-1 text-sm font-semibold leading-tight {{ $alinear }}">{{ $t['jugador']->nombre_completo }}</span>
+                            <span class="{{ $ordIcono }} flex shrink-0 items-center gap-1">
+                                @for ($i = 0; $i < $t['amarillas']; $i++)
+                                    <span class="h-5 w-4 rounded-sm bg-yellow-400" role="img" aria-label="Tarjeta amarilla"></span>
+                                @endfor
                                 @if ($t['roja'])
-                                    roja
+                                    <span class="h-5 w-4 rounded-sm bg-red-600" role="img" aria-label="Tarjeta roja"></span>
                                 @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        @endforeach
+                            </span>
+                        </div>
+                    @empty
+                        <p class="p-3 text-sm text-gray-500 {{ $alinear }}">Sin tarjetas</p>
+                    @endforelse
+                </div>
+            @endforeach
+        </div>
     </section>
 @endif
 @endsection

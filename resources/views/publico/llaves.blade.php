@@ -71,8 +71,8 @@
                                 {{ $partido->fecha->etiqueta }}
                                 @if ($visible)
                                     · {{ $partido->dia->locale('es')->isoFormat('ddd D MMM') }}
-                                    @if ($partido->hora)
-                                        {{ substr($partido->hora, 0, 5) }}
+                                         @if ($partido->hora)
+                                        {{ \Illuminate\Support\Carbon::parse($partido->hora)->format('g:i A') }}
                                     @endif
                                 @else
                                     · por programar
