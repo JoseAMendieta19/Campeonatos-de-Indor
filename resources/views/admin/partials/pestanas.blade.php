@@ -27,7 +27,7 @@
         ],
         default => [
             ['texto' => '1. Cerrar fase', 'url' => route('admin.cierre.show', $campeonato), 'activa' => request()->routeIs('admin.cierre.*'), 'nota' => $nota1],
-            ['texto' => '2. Sorteo', 'url' => route('admin.sorteo.show', $campeonato), 'activa' => request()->routeIs('admin.sorteo.*'), 'nota' => $nota2],
+            ['texto' => '2. Play off', 'url' => route('admin.sorteo.show', $campeonato), 'activa' => request()->routeIs('admin.sorteo.*'), 'nota' => $nota2],
             ['texto' => '3. Llaves', 'url' => route('admin.eliminatorias.show', $campeonato), 'activa' => request()->routeIs('admin.eliminatorias.*'), 'nota' => $nota3],
         ],
     };

@@ -30,20 +30,59 @@
     </div>
 @endif
 
-@foreach ($bloques as $bloque)
-    <section class="space-y-3">
-        <h2 class="font-bold text-lg">{{ $bloque['fase']->nombre }}</h2>
+@php
+    $rondas = $bloques->reject(fn ($b) => $b['fase']->nombre === 'Play off')->values();
+@endphp
 
-        @foreach ($bloque['llaves'] as $llave)
-            @include('admin.eliminatorias._llave', ['llave' => $llave, 'r' => $bloque['resumenes'][$llave->id]])
-        @endforeach
+@if ($rondas->isEmpty())
+    <p class="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">Aquí aparecerán las rondas que siguen después del play off.</p>
+@endif
 
-        <div class="flex flex-wrap gap-3">
-            @foreach ($bloque['fechas'] as $fecha)
-                <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 text-white px-4 py-3 text-sm font-semibold">Programar: {{ $fecha->etiqueta }}</a>
+@foreach ($rondas as $bloque)
+    @php
+        $definidas = $bloque['llaves']->whereNotNull('ganador_id')->count();
+        $total = $bloque['llaves']->count();
+        $completa = $total > 0 && $definidas === $total;
+        $partidosRonda = $bloque['llaves']->flatMap(fn ($l) => $l->partidos);
+        $fechasPorProgramar = $bloque['fechas']->filter(
+            fn ($fecha) => $partidosRonda->where('fecha_id', $fecha->id)
+                ->contains(fn ($p) => ! $p->yaSeJugo() && (! $p->dia || ! $p->hora))
+        );
+    @endphp
+
+    <details class="group rounded-xl border border-gray-300 bg-gray-50" @if ($loop->last) open @endif>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+            <div>
+                <h2 class="font-bold text-lg">{{ $bloque['fase']->nombre }}</h2>
+                <p class="text-sm text-gray-700">
+                    @if ($bloque['fase']->nombre === 'Final' && $campeon)
+                        Campeón: <strong>{{ $campeon->nombre }}</strong>
+                    @elseif ($completa)
+                        Completada
+                    @else
+                        {{ $definidas }} de {{ $total }} {{ $total === 1 ? 'llave definida' : 'llaves definidas' }}
+                    @endif
+                </p>
+            </div>
+            <svg class="h-5 w-5 shrink-0 text-gray-600 transition group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+        </summary>
+
+        <div class="space-y-3 border-t border-gray-300 p-4">
+            @foreach ($bloque['llaves'] as $llave)
+                @include('admin.eliminatorias._llave', ['llave' => $llave, 'r' => $bloque['resumenes'][$llave->id]])
             @endforeach
+
+            @if ($fechasPorProgramar->isNotEmpty())
+                <div class="flex flex-wrap gap-3">
+                    @foreach ($fechasPorProgramar as $fecha)
+                        <a href="{{ route('admin.fechas.show', $fecha) }}" class="rounded-lg bg-green-800 px-4 py-3 text-sm font-semibold text-white">Programar: {{ $fecha->etiqueta }}</a>
+                    @endforeach
+                </div>
+            @endif
         </div>
-    </section>
+    </details>
 @endforeach
 
 @if ($siguiente['mensaje'])
